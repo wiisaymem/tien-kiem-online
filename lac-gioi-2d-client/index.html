@@ -3887,6 +3887,41 @@ function pb54Scatter(sp,key,normals){
  return missions;
 }}
 /* END V54 */
+/* BEGIN V58: one public popup per device, independent of mailbox/save. */
+const NK58_NOTICE_KEY='nkNoticeSeen:'+THU_NOTICE57.id;
+let nk58Done=false,nk58ReadyAt=null,nk58Close=null;
+function nk58Seen(){try{return localStorage.getItem(NK58_NOTICE_KEY)==='1'}catch{return false}}
+function nk58Visible(e){if(!e||e.closest('[hidden],[inert]'))return false;const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden'}
+function nk58Ready(){
+ if(document.hidden||window.nkNetPaused||window.__bctbLeaving||state!=='lobby')return false;
+ if(!nk58Visible($('#hub'))||!nk58Visible($('#hbHero'))||!nk58Visible($('#hbBg')))return false;
+ return !Array.from(document.querySelectorAll('[role="dialog"],[role="alertdialog"],.hs-ov,.ovl,[aria-modal="true"],[id$="Ov"],#ttUnl,#lgAsk,#mapSel,#chSel,#nkNetworkGate')).some(nk58Visible);
+}
+function nk58Show(){
+ const n=THU_NOTICE57,previous=document.activeElement,ov=document.createElement('div');
+ ov.id='nk58NoticeOv';ov.className='hs-ov';ov.dataset.noticeId=n.id;
+ ov.style.cssText='box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:16px;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));z-index:12000';
+ ov.innerHTML=`<section class="hs-b" role="dialog" aria-modal="true" aria-labelledby="nk58NoticeTitle" aria-describedby="nk58NoticeBody" style="box-sizing:border-box;width:100%;max-width:600px;max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px);overflow:auto;margin:0;border-radius:14px"><div class="hs-hd" style="flex:none;padding-right:60px"><div class="hs-who"><small class="dim">Thông báo chung</small></div><button class="hs-x" type="button" data-nk58-close aria-label="Đóng thông báo" style="width:44px;height:44px">✕</button></div><div class="th-det" style="margin:0 16px;flex:none;overflow-wrap:anywhere"><b class="th-tt" id="nk58NoticeTitle">${esc(n.tieu)}</b><small><time datetime="${n.at}">12/12/2026 · 20:27 (GMT+7)</time></small><p id="nk58NoticeBody">${esc(n.noi)}</p></div><div style="display:flex;justify-content:flex-end;padding:16px;flex:none"><button type="button" class="sbtn pri" data-nk58-close style="min-width:88px;min-height:44px">Đóng</button></div></section>`;
+ const onKey=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();return}if(e.key==='Tab'){const buttons=ov.querySelectorAll('button'),first=buttons[0],last=buttons[buttons.length-1];if(e.shiftKey&&(document.activeElement===first||!ov.contains(document.activeElement))){e.preventDefault();last.focus()}else if(!e.shiftKey&&(document.activeElement===last||!ov.contains(document.activeElement))){e.preventDefault();first.focus()}}};
+ const close=()=>{ov.remove();document.removeEventListener('keydown',onKey,true);nk58Close=null;try{if(previous?.isConnected&&nk58Visible(previous))previous.focus({preventScroll:true})}catch{}};
+ nk58Close=close;
+ ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-nk58-close]'))close()});
+ document.body.appendChild(ov);
+ if(!nk58Visible(ov)||!nk58Visible(ov.querySelector('button')))throw Error('notice not visible');
+ document.addEventListener('keydown',onKey,true);ov.querySelector('button').focus({preventScroll:true});
+ nk58Done=true;try{localStorage.setItem(NK58_NOTICE_KEY,'1')}catch{}
+}
+function nk58Tick(now){
+ if(nk58Done)return;
+ if(nk58Seen()){nk58Done=true;return}
+ if(!nk58Ready()){nk58ReadyAt=null;return}
+ if(nk58ReadyAt===null){nk58ReadyAt=now;return}
+ if(now-nk58ReadyAt<1600)return;
+ nk58Show();
+}
+{const previousDrawHub=drawHub;drawHub=function(now){const result=previousDrawHub.apply(this,arguments);try{nk58Tick(now)}catch{nk58Done=true;try{nk58Close?.()}catch{}document.getElementById('nk58NoticeOv')?.remove()}return result}}
+/* END V58 */
+
 
 
 })();

@@ -2559,3 +2559,31 @@ PNG phải khớp nguyên byte từ zip, không resize/reencode. Không thêm 2 
 - Quái vẫn to và mạnh như v62/v61; boss/hộ pháp/tinh anh/tu sĩ không đổi. Kiểm quái sự kiện nếu gặp.
 - Sáu map ma/coc/ks/hk/tu/mm không đổi gì; mật độ/sinh quái không đổi.
 - HUD, sảnh hạ nhân vật, popup, thư, cánh, icon nguyên; label Game version vẫn 52; version.txt mạng là 63.
+
+
+## v64 — Khôi phục nền Côn Khư Sơn (ks)
+
+### Chẩn đoán
+- Base main v63: 84d0a113fa5b31a815df15bcf69022c6f2012264, xác minh lại HEAD trước tạo nhánh boba/v64-nen-con-khu-son.
+- Côn Khư Sơn là MAPS.ks. draw() vẽ ksSkyBackdrop rồi địa hình cache TCV từ buildTerrain/tileImg. Khác với nền CSS thẻ chọn map nk45MapBackground.
+- Sáu tile con-khu trong pack tải/giải mã thành ảnh 48x48 nhưng gần đen: RGB trung bình ground/path/wall-face 0.0; floor 1.4; wall-top 5.2; bridge 0.5 (0–255), đo trong preview độc lập. Chúng được tileImg ưu tiên trên bộ nền thủ tục THEMES.ks; nền trời bị địa hình đen che. Không phải thiếu file nền hay chu kỳ ngày đêm. Các lỗi tải icon/prop của harness asset cũ không phải kết quả test nền mới.
+- Screenshot canvas trên trang GitHub đã xác thực bị đen cả ô đỏ kiểm soát nên đã loại khỏi bằng chứng; kết luận dùng preview độc lập.
+
+### Sửa tối thiểu, không thiết kế lại
+- Chỉ riêng KS() không lấy custom tile con-khu; dùng nhánh procedural hiện hữu của tileImg. Không đổi loader/pack hay asset bất kỳ. Các map khác chạy nguyên nhánh cũ.
+- Khôi phục đúng nền vốn có: tuyết/đá xám xanh #c1d5e5–#c9deeb, đường đá #72899d, vách #394b61, đỉnh đá #829bab. Trời xanh đêm #101d33/#162940/#273d52, ba lớp núi #27364f/#314862/#4c6985 và sương nhẹ có sẵn được giữ nguyên. Đây là nền dự phòng pixel-art cùng engine, không thêm art/hiệu ứng lòe loẹt. Trời/núi chỉ thấy ở vùng không bị địa hình che; không hứa panorama phủ sàn. M.tint/ma khí vẫn giữ nguyên.
+- Cache TCV, độ phân giải và một blit địa hình mỗi frame không đổi; bỏ request tile riêng ks, không thêm công việc mỗi frame/cache mới. Không khẳng định FPS thiết bị thật.
+
+### Audit và kiểm thử
+- Chỉ 4 file: lac-gioi-2d-client/index.html, version.txt, lac-gioi-2d-client/version.txt, PATCHES.md (append-only). Không có asset mới. Hai version là byte UTF-8 64\n; Game version current=52 giữ nguyên.
+- Index: đúng một thay thế token art=... trong tileImg; 25 script inline compile thành công, 3925 CRLF/0 LF lẻ. Đảo thay thế khớp toàn bộ UTF-8 v63; ngoài phạm vi giữ đúng từng byte. SHA-256 từng file ghi trong PR sau upload và đối chiếu raw commit.
+- Fixture độc lập trích canvasDraw/ksTile/tileImg/buildTerrain/ksSkyBackdrop từ source, synthetic grid 60x60: 390x844, 390x667, 844x390 đều có địa hình, không request asset nền, cache 1920x1920; mean RGB 112.1/110.8/113.7. Không chạy toàn game, quái, HUD, save hoặc backend. Bố cục trời/đất ở fixture là tổng hợp để xem hai lớp, không phải screenshot gameplay.
+- Giới hạn: harness KHÔNG phải Safari iPhone thật; không đo FPS/GPU thiết bị thật, không kết luận toàn bộ UI/gameplay đã test thực tế. Không đăng nhập game, gửi chat, ghi save, Firestore/Firebase hay deploy Firebase. Không đụng PR #15 draft/nhánh v55.
+- Mã quái v63, quy mô v61, sinh v59, HUD v60/v51, sảnh v62, popup v58, thư v57, cánh v56, icon v53 giữ nguyên byte.
+- Chờ thẻ approval chủ game trước squash merge; sau duyệt mới kiểm Pages success, live byte/SHA và hai version live 64.
+
+### Checklist Safari iPhone sau phát hành
+- Vào Côn Khư Sơn: thấy nền tuyết/đá xám xanh, đường/vách đá, không sàn đen đặc; ở mép bản đồ kiểm trời/núi/sương cũ.
+- Di chuyển qua ba tầng, dọc/ngang màn hình: nền không nhấp nháy hay lỗi tải; mượt tương đương v63, kiểm máy nóng/pin nếu chơi lâu.
+- Các map tram/dam/ma/coc/hk/tu/mm nguyên nền; quái/boss/tinh anh/tu sĩ và kích thước/quy tắc sinh giữ nguyên.
+- HUD, sảnh, popup, thư, cánh, icon nguyên; Game version vẫn 52; hai version.txt live là 64.

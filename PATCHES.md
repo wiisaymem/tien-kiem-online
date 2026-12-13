@@ -2587,3 +2587,44 @@ PNG phải khớp nguyên byte từ zip, không resize/reencode. Không thêm 2 
 - Di chuyển qua ba tầng, dọc/ngang màn hình: nền không nhấp nháy hay lỗi tải; mượt tương đương v63, kiểm máy nóng/pin nếu chơi lâu.
 - Các map tram/dam/ma/coc/hk/tu/mm nguyên nền; quái/boss/tinh anh/tu sĩ và kích thước/quy tắc sinh giữ nguyên.
 - HUD, sảnh, popup, thư, cánh, icon nguyên; Game version vẫn 52; hai version.txt live là 64.
+
+
+## v65 — Hiệu ứng linh thú phương án C (13/12/2026)
+
+### Phạm vi và nguồn
+- Nhánh boba/v65-hieu-ung-linh-thu bắt đầu đúng main v64 b7a8f574e6305e67db69951e46232f51be46d553. Không đụng PR #15 draft/nhánh v55.
+- Nguồn ảnh PNT: wiisaymem/pham-nhan-truyen tại 48b0a16d2813c8ee858c808d78ee512547eb082a; js/art.js cung cấp rect trong assets/atlas.webp. Chỉ crop 13 ảnh, KHÔNG chép engine, atlas đầy đủ, ulti toàn màn hình, luật boss hay mc_bind. Không đổi repo PNT.
+- Asset mới duy nhất: lac-gioi-2d-client/assets/v65-pnt-pet-fx.png (640x384, 95047 byte). Sheet crop nền key magenta, SVG chromakey giải mã một lần khi khởi tạo rồi cache 13 canvas ảnh, vòng xanh/vòng lam và glow hạt. Không xử lý tint/glow/ảnh nặng mỗi frame; không blur toàn màn hình. Các ảnh st_ice0/fx_is0 cũng crop; renderer hiện dùng iceblock và is0 cho bọc băng/đường nguồn.
+- Thứ tự crop [x,y,w,h]: fx_lotus [1308,2457,98,98]; fx_c_kiem [441,2835,82,82]; fx_iceblock [767,2457,81,100]; st_ice0 [286,4424,55,51]; fx_is0 [247,2835,59,82]; fx_sl0 [1738,4783,26,32]; fx_sl1 [366,2835,74,82]; fx_sl2 [1790,1115,110,112]; fx_sl3 [705,2457,61,100]; st_burn0 [1529,4783,41,33]; st_burn1 [1939,4527,50,45]; st_burn2 [392,4369,42,54]; st_burn3 [1498,4665,50,39]. Sheet đặt cột i%5*128+4, hàng floor(i/5)*128+4.
+
+### Nhìn thấy gì
+- Hồi HP thực: sen vàng nở 0,9 giây dưới chân, vòng xanh và đúng 6 hạt bay lên. Số xanh bằng P.hp sau trừ trước phép hồi cũ; delta <=0 không FX hồi/số giả. Ví dụ 98/100 hồi lên 100 chỉ +2, đủ 100 không hiện +4/+6 giả.
+- Khiên: chỉ khi phép cấp khiên cũ làm P.shield tăng, pháp trận vàng lóe 0,5 giây; khiên đạt trần không lóe giả.
+- Đánh thường: vệt chém fx_sl0..3 tại địch; đường mảnh nối vị trí thú lúc tấn công tới địch, tối đa 2 đường. Thú băng dùng đường lam và mảnh băng trên đường.
+- Freeze: chỉ nhánh proc freeze thành công mới tạo dấu bọc băng lam có timer FX riêng theo thời lượng thú. e.stun từ nguồn khác không tự sinh băng. Slow dùng vòng lam mảnh, không bọc băng.
+- DOT: dấu lửa st_burn0..3 trên địch theo thời lượng burn cũ. Không gọi hurtE thêm lần nào vì FX.
+- Hoả hồ: dấu ! và hướng chỉ địch từ p.al cũ hiển thị dù drawPet trả sớm nk49Small. Tiên hạc: cue sen ngắn từ chính trigger nhặt vật phẩm P.bag.push cũ; không tự thêm lần nhặt.
+- FX ở lớp ground trước world objects và world sau objects. Queue update theo dt và reset khi khởi tạo raid. Không đồng bộ cast thú qua mạng.
+
+### Balance và ngân sách
+- Giữ nguyên range <260, nhịp đánh 2,6s, xác suất/thời lượng freeze/stun/slow từng thú, hồi 5s/6s, khiên 5s, công thức HP/khiên và toàn bộ ngân sách damage DOT. Không root/trói, không miễn boss PNT, không double-hit.
+- Trần riêng cho adapter FX linh thú: 16 hạt tổng (mỗi vòng hồi 6), 2 đường nối, 3 dấu trạng thái tổng trên địch (trần toàn cục chặt hơn trần mỗi địch), 4 vệt chém, 2 support burst. Không giảm các FX chiến đấu khác của game để ép tổng particle toàn game về 16.
+- Cache 16 mục (13 crop + ring/slow/particle). Stress queue đầy: tối đa 31 lệnh vẽ FX adapter/frame, không tính nhân vật, quái, UI hoặc FX khác của game. Không khẳng định FPS thực từ con số draw.
+
+### Audit và fixture
+- 5 file dự kiến thay: lac-gioi-2d-client/index.html; lac-gioi-2d-client/version.txt; version.txt; PATCHES.md (append-only); lac-gioi-2d-client/assets/v65-pnt-pet-fx.png. Game version current=52 giữ nguyên.
+- Index v64: 3925 CRLF/0 LF lẻ, SHA-256 21ec921f14354e53006571cf06394d328c5ac6f595afc6df23aa1304c74df3fa.
+- Index v65: 3942 CRLF/0 LF lẻ; 25/25 script inline compile. Đảo 12 patch trả lại đúng từng byte index v64. Các phần ngoài các điểm chèn mô tả trên không đổi byte.
+- Index v65 3322267 byte, SHA-256 7295cef70d2cdd83e514fde24b3c92d4e7ee8c06acc581ccc633543ebd230aa9. Asset SHA-256 455b89c11dad81338e1336de5815922b713635eb8bae7c42bd073c2f9f3805ef. Hai version.txt nội dung 65\n, SHA-256 979b894f2d91bf199766571d58024f020d1a44a417da5f48e1fa1cdf554a14f5.
+- Harness cô lập trích đúng NK48_FX/nk48Tick/nk48BurnTick và adapter, dùng P/enemies/hurtE giả; KHÔNG chạy runtime đăng nhập game. 40 đối chiếu v64/v65 (10 thú x random .1/.9 x khoảng cách 259/260, mỗi case 100 bước dt .1): HP, khiên, damage, enemy state và cooldown/timer khớp. Generic stun=5 + banggiap proc thất bại: không ice, có slow, stun vẫn 5.
+- Stress 20 lần tạo FX: particles16, links2, marks3, hits4, support2; cache16; 31 draw/frame; reset cả 5 queue về0. Fixture thực nhận +2 ở98/100, full HP0 số hồi, khiên lóe, freeze thật, vệt chém và DOT dấu cháy đều thấy trên ảnh.
+- Fixture 390x844, 390x667 và844x390 có đủ sáu cảnh, ảnh đính kèm báo cáo trong chat. Cảnh là hình khối giả lập thay nhân vật/quái; không screenshot gameplay thật. Harness KHÔNG phải Safari iPhone thật; chưa đo FPS/GPU/nhiệt máy hoặc toàn bộ game UI trên thiết bị thật.
+- Chưa đăng nhập game, gửi chat, ghi save, truy cập Firestore/Firebase hay deploy Firebase. Không sửa save/chat/cloud/bảng xếp hạng. Chờ thẻ approval trước squash merge; sau duyệt mới kiểm Pages và live byte/SHA cùng hai version65.
+
+### Checklist iPhone sau phát hành
+- Đem thú vào map: thú tự đánh quái, có đường nguồn và vệt chém; DOT thấy dấu lửa, không double-hit.
+- Thiếu HP rồi chờ thú hồi: sen vàng + vòng xanh + số HP thực nhận; gần trần chỉ số thật, đầy HP không số hồi giả.
+- Thú băng: đúng proc mới bọc băng; chỉ slow có vòng lam, stun từ kiếm không tự bọc băng.
+- Thú cấp khiên: pháp trận vàng lóe khi khiên tăng, không lóe giả ở trần.
+- Hoả hồ báo địch và Tiên hạc nhặt đồ vẫn có cue; không tăng nhịp/tầm/damage.
+- Kiểm dọc/ngang iPhone, FPS/cảm giác mượt, nóng máy/pin sau chơi lâu; so với v64. Map/quái/HUD/sảnh/save/chat/bảng xếp hạng khác nguyên; Game version vẫn52; hai version.txt live65.

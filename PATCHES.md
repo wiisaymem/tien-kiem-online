@@ -2640,3 +2640,10 @@ PNG phải khớp nguyên byte từ zip, không resize/reencode. Không thêm 2 
 - File phát hành: `lac-gioi-2d-client/index.html`, hai `version.txt` = `66\n`, và phụ lục append-only này. Nhãn Game version giữ `current=52`. Upload File/Uint8Array nguyên byte bằng UI GitHub; không dùng editor.
 - Kiểm chứng bản patch: đảo hai vùng sửa trả đúng byte v65; biên dịch script inline; đối chiếu CRLF và SHA-256 trong PR. Fixture chỉ dùng state giả lập trong bộ nhớ, tách khỏi runtime game, không gọi save/persist/Firebase. Ảnh và giới hạn harness ghi trong PR; harness không phải Safari iPhone thật.
 - Không tự merge: PR phải kèm thiết kế/ảnh fixture và được chủ game duyệt qua thẻ trước squash merge. Sau duyệt mới kiểm Pages success, đối chiếu live byte/SHA với squash commit và hai version live66.
+
+### Bổ sung v66 — lưới trứng 4×3 và sprite (13/12/2026)
+
+- Theo yêu cầu bổ sung: lưới túi trứng có 4 cột × 3 hàng; ô có trứng dùng canvas `data-icon="noan_kim"` để `paintIcons` hiện sprite Kim Linh Noãn sẵn có, không còn chữ “Trứng” làm placeholder. Quả trứng lớn vẫn dùng sprite noan_kim hiện có qua `nk49Paint`. Không thêm/crop asset, không vẽ trứng bằng CSS.
+- Bảo toàn sức chứa và giá/logic: túi vẫn tối đa 10 trứng, đúng v65; 2 ô cuối chỉ là ô khoá trang trí (×, aria-disabled), không đọc/ghi state mới. Con số 12 chỉ nằm trong HTML bố cục, không nằm trong logic mua/ấp.
+- Tổng thay đổi index vẫn chỉ hai vùng UI có thể đảo trả nguyên byte v65. Phần dùng phù chỉ sprite `td_thienco` + ↑ +5% / ↑ +3% + ×N, checkbox giữ nguyên selector/sự kiện; không có chữ nhìn thấy trong khu vực dùng phù.
+- Bố cục túi hành trang: tái dùng `kgrid`, `kt`, `ki`, `kc0`, `kd` của Kho; gap 2px, kích thước ô/công thức responsive và style ô trống/ô có vật theo Kho. Chạm ô có trứng mở bảng thông tin bằng native popover, chạm ngoài/× để đóng; ô trống không làm gì, không tự ấp/tiêu trứng. Không gắn các handler mua/bán Kho vào trứng và không tạo state save mới.

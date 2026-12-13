@@ -2647,3 +2647,11 @@ PNG phải khớp nguyên byte từ zip, không resize/reencode. Không thêm 2 
 - Bảo toàn sức chứa và giá/logic: túi vẫn tối đa 10 trứng, đúng v65; 2 ô cuối chỉ là ô khoá trang trí (×, aria-disabled), không đọc/ghi state mới. Con số 12 chỉ nằm trong HTML bố cục, không nằm trong logic mua/ấp.
 - Tổng thay đổi index vẫn chỉ hai vùng UI có thể đảo trả nguyên byte v65. Phần dùng phù chỉ sprite `td_thienco` + ↑ +5% / ↑ +3% + ×N, checkbox giữ nguyên selector/sự kiện; không có chữ nhìn thấy trong khu vực dùng phù.
 - Bố cục túi hành trang: tái dùng `kgrid`, `kt`, `ki`, `kc0`, `kd` của Kho; gap 2px, kích thước ô/công thức responsive và style ô trống/ô có vật theo Kho. Chạm ô có trứng mở bảng thông tin bằng native popover, chạm ngoài/× để đóng; ô trống không làm gì, không tự ấp/tiêu trứng. Không gắn các handler mua/bán Kho vào trứng và không tạo state save mới.
+
+### Kiểm thử fixture v66 — trước PR
+
+- 390×844, 390×667, 844×390: 3 tab × 3 kích thước (9 phép đo) không tràn ngang; nhãn tỉ lệ ở trên trứng; lưới đúng 4 cột/3 hàng/12 ô hình thức. Cuộn dọc theo trang và header sticky sẵn có.
+- Chạm ô có trứng: native popover thông tin mở/đóng đúng, trạng thái đóng không hiển thị. Không chạm state save thật.
+- Bật cả 2 phù trong state giả: tỉ lệ [67,23,6.8,3.2]; ấp thử qua handler gốc: 3→2 trứng, phù 2→1 và 1→0, busy bật/tắt đúng, persist chỉ là spy trong bộ nhớ; không có ghi storage/network. 0 trứng khoá nút ấp; 10 trứng hiện 10 sprite + 2 ô khoá; kết quả lần ấp trước hiện lại được.
+- Ảnh: mỗi kích thước có 5 khung nhìn (ấp, túi trứng, thú đang chọn, danh sách cuộn, cửa hàng). Ảnh fixture dựng từ CSS/template/sprite của bản nhánh; vẽ khung cố định thay vòng lặp game, dữ liệu shop/tiền/thú là mẫu. Các thumbnail cũ Hoả hồ/Tiên hạc/Kim Thiềm không nằm trong kiểm thử atlas mới.
+- Không chạy combat/live HUD hoặc game runtime; không coi đây là kiểm thử Safari iPhone thực. Phần ngoài UI được bảo toàn bằng đảo patch/đối chiếu byte; cần kiểm iPhone thủ công sau phát hành.

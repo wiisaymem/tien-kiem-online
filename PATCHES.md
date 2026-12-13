@@ -2530,3 +2530,32 @@ PNG phải khớp nguyên byte từ zip, không resize/reencode. Không thêm 2 
 - Index UTF-8 3,316,715 byte, SHA-256 f4113985fd3e3a49925dfa423d0a3dfc8beea56f2cc0644b8475f07921a71a12; 3924 CRLF, 0 LF lẻ. Base 3,316,490 byte / 2cc7abd4e34b4d6bfe03199c005aba6be577f51d29f9bbbc12a836cb4ccd7657. Hai version.txt đúng 62+LF. PATCHES vốn LF: giữ nguyên prefix byte và chỉ append phụ lục này. Nhãn Game version current=52 giữ nguyên.
 - Upload File/Uint8Array qua giao diện GitHub Upload, không editor. Audit raw 4 file sau commit trước PR. Chỉ squash merge sau THẺ APPROVAL v62; sau duyệt mới kiểm Pages success và byte/SHA-256 live khớp squash commit, hai version=62. Phụ lục không tự xác nhận đã merge/live.
 - Checklist iPhone thật: mở dọc thấy nhân vật sảnh hạ vừa phải, tên/cánh không đè bí cảnh/HUD; thử 390x844 và 390x667, xoay ngang bình thường; mở thư và popup, đóng bằng X, bấm nút HUD; bay vào bí cảnh, di chuyển camera theo mượt, quái to v61 giữ đẹp và không bị cắt bất thường; kiểm icon/cánh; thử thanh Safari thu/phóng và notch.
+
+
+## v63 — 13/12/2026 — Trả quái thường 2 phó bản về bộ gốc, giữ quy mô v61
+
+- Yêu cầu chủ game: “Trả về gốc cho 2 phó bản và giữ nguyên kích thước không tính là tăng. Còn 6 map kia giữ nguyên”.
+- Base main v62: d23b343544c0bfd238a480c9e8cce1a2b29c536d; nhánh boba/v63-tra-quai-pho-ban-goc.
+- Chỉ bỏ phủ tên/art pb52 ở tram (Thất Tinh Môn), dam (Huyết Ảnh Cấm Địa): early-return pb52Prepare và bypass wrapper drawEnemy. Không sửa pb52Key vì còn dùng cho killsOk; không đổi gameplay thoát map.
+- Gốc TTTM: Thanh Trúc Linh Miêu (truc), Độc Nhũ Yêu (docnhu), Bích Lân Xà (bichxa), Đan Hỏa Tước (danhoa), Đồng Giác Lộc (donglo), Huyết Lang (huyetlang).
+- Gốc HACĐ: Huyết Huỳnh Quần (hhq/swarm), Huyết Đằng Xà (hdx/serp), Huyết Vụ Ma (hvm/wraith), Huyết Ảnh Chu (hac/spider).
+- Guard theo map, không phụ thuộc nguồn sinh: quái thường kể cả hộ tống/trại/truy đuổi/triệu hồi không bị gán pb52Id/bname hay outline pb52 ở 2 map này. Không thay loại quái sự kiện sang loài khác.
+- Giữ byte toàn bộ v61 sizing/power: normal/elite/boss ratio 1.45/1.85/2.35 và NK61_POWER=1.25, tune một lần. Khi bỏ art phủ, công thức chuẩn hóa tự dùng NK61_QT của bộ gốc; không cộng thêm hệ số kích thước/sức mạnh. Giữ cách sinh/mật độ v59.
+- ma/coc/ks/hk/tu/mm giữ nguyên cả dữ liệu lẫn art và hành vi pb52 hiện tại; không áp mẫu mới. Boss/hộ pháp/tinh anh/tu sĩ giữ nguyên (Vạn Độc Giao Vương, Huyết Liễu Thụ Yêu/Mẫu Thụ, hộ pháp TTTM, cult).
+- HUD v60/v51, nhân vật sảnh v62, popup v58, thư v57, cánh v56, icon v53 và Game version current=52 không đổi.
+- Chỉ 4 file: index.html, version.txt root/client (63 + LF), PATCHES.md append-only.
+
+### Kiểm chứng trước phát hành
+- 25 script inline biên dịch bằng Function: 25 đạt, 0 lỗi. index: 3925 CRLF, 0 LF lẻ (base 3924; thêm một dòng guard).
+- Đảo đúng hai thay thế ở index khôi phục toàn bộ chuỗi/byte UTF-8 main v62; PATCHES giữ nguyên prefix. Ngoài hai guard không có thay đổi mã khác, gồm 6 map, sinh quái, stats, boss, UI.
+- Fixture trích trực tiếp QT, qtMake, pb52Prepare, pb52Special, nk61Target/RenderScale/Tune: đủ 6+4 loài tên gốc, không pb52Id; HP/sát thương x1.25 một lần; renderedHeight trùng target; ratio 1.45/1.85/2.35 giữ nguyên. mkEnemy/ảnh/ctx là stub, không chạy game hay đăng nhập.
+- Gọi drawQuaiPix thực với HQ.draw stub: swarm/serp/wraith/spider đúng thứ tự. Fixture wrapper cho 2 map x 5 nguồn quái: 0 lần prepare/outline. Fixture sáu map và specials đối chiếu baseline v62 giống nhau.
+- Giới hạn: harness/mô phỏng mã, KHÔNG phải Safari iPhone thật; chưa chứng minh trải nghiệm trực quan trên thiết bị hay tần suất xuất hiện sự kiện. Không tài khoản game, không save/chat/Firestore/Firebase/deploy Firebase.
+- Chờ PR được chủ game duyệt bằng thẻ approval trước squash merge; chỉ sau merge mới kiểm Pages success và SHA-256 live với squash commit.
+
+### Checklist iPhone Safari 390px sau phát hành
+- Vào Thất Tinh Môn: đúng tên và hình cũ, đặc biệt Bích Lân Xà, Huyết Lang; kiểm cả sáu loài.
+- Vào Huyết Ảnh Cấm Địa: đúng Huyết Đằng Xà, Huyết Ảnh Chu cùng Huỳnh Quần/Vụ Ma, không mẫu pb52.
+- Quái vẫn to và mạnh như v62/v61; boss/hộ pháp/tinh anh/tu sĩ không đổi. Kiểm quái sự kiện nếu gặp.
+- Sáu map ma/coc/ks/hk/tu/mm không đổi gì; mật độ/sinh quái không đổi.
+- HUD, sảnh hạ nhân vật, popup, thư, cánh, icon nguyên; label Game version vẫn 52; version.txt mạng là 63.

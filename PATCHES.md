@@ -2628,3 +2628,15 @@ PNG phải khớp nguyên byte từ zip, không resize/reencode. Không thêm 2 
 - Thú cấp khiên: pháp trận vàng lóe khi khiên tăng, không lóe giả ở trần.
 - Hoả hồ báo địch và Tiên hạc nhặt đồ vẫn có cue; không tăng nhịp/tầm/damage.
 - Kiểm dọc/ngang iPhone, FPS/cảm giác mượt, nóng máy/pin sau chơi lâu; so với v64. Map/quái/HUD/sảnh/save/chat/bảng xếp hạng khác nguyên; Game version vẫn52; hai version.txt live65.
+
+
+## v66 — Giao diện linh thú (13/12/2026)
+
+- Nền: main v65 `0c6e497e8121fb908baabd5ec09367b245fe93a0`; nhánh `boba/v66-giao-dien-linh-thu`.
+- Ấp trứng: bỏ cụm “Bảng tỉ lệ · tổng 100%” và các hàng danh sách/tỉ lệ từng con; thay bằng một khung `opt` nhỏ ngay trên trứng, chỉ phẩm chất và phần trăm lấy trực tiếp từ `nk49Rates()` hiện có.
+- Dùng phù (bổ sung của chủ game): bỏ mô tả bằng chữ và ghi chú chữ trong khu vực chọn phù. Giữ checkbox/hành vi cũ, dùng sprite có sẵn `td_thienco`, kí hiệu ↑ +5% / ↑ +3%, số lượng ×N; màu phẩm đỏ/Hỗn Độn của game. Tên/công dụng vẫn có aria-label cho trình đọc màn hình, không hiện thành chữ. Không đổi mục bán phù đang khoá trong cửa hàng.
+- Dùng lại màu, font, viền, `opt`, `sbtn`, `pri`, `chtab`, các màu phẩm sẵn có. Scoped CSS `.nk49` cho bố cục hero/danh sách/cửa hàng; khung vẽ tách khỏi phần chữ, lưới co giãn, nút/tab tối thiểu 44px, phù 60px. Không thêm asset hoặc thư viện.
+- Phạm vi index: đúng hai vùng UI — style `nk49-pet-ui` và HTML do `nk49EggHTML()` trả về. Không sửa các hàm xử lý ấp, mua, đổi, trang bị, random/tỉ lệ, dữ liệu hoặc chiến đấu. Combat <260, nhịp 2,6 giây, xác suất/hồi/khiên/DOT và FX v65 không thay đổi từng byte; save/load/chat/xếp hạng/cloud/Firebase cũng không đổi.
+- File phát hành: `lac-gioi-2d-client/index.html`, hai `version.txt` = `66\n`, và phụ lục append-only này. Nhãn Game version giữ `current=52`. Upload File/Uint8Array nguyên byte bằng UI GitHub; không dùng editor.
+- Kiểm chứng bản patch: đảo hai vùng sửa trả đúng byte v65; biên dịch script inline; đối chiếu CRLF và SHA-256 trong PR. Fixture chỉ dùng state giả lập trong bộ nhớ, tách khỏi runtime game, không gọi save/persist/Firebase. Ảnh và giới hạn harness ghi trong PR; harness không phải Safari iPhone thật.
+- Không tự merge: PR phải kèm thiết kế/ảnh fixture và được chủ game duyệt qua thẻ trước squash merge. Sau duyệt mới kiểm Pages success, đối chiếu live byte/SHA với squash commit và hai version live66.

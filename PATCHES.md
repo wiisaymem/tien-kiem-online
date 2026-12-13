@@ -2510,3 +2510,23 @@ PNG phải khớp nguyên byte từ zip, không resize/reencode. Không thêm 2 
 - Quái lớn hơn có thể tăng chi phí vẽ trên iPhone; CHƯA đo FPS thật, không hứa không lag. Metrics tham chiếu idle art hiện tại, cần đo lại nếu thay art sau này.
 - Chỉ squash merge sau THẺ APPROVAL riêng v61; sau duyệt kiểm Pages success đúng squash SHA và byte/SHA-256 4 file live, hai version=61. Phụ lục này không tự xác nhận đã merge/live.
 - Checklist iPhone: vào từng map thấy thường to hơn nhân vật; tinh anh/boss tăng theo thứ bậc; quái trâu và đánh đau hơn; art v52 vẫn giữ mẫu/animation nhưng trên map đã được tăng theo chốt mới; cổng ma/coc vẫn đếm hạ quái; thử HUD dọc/ngang, thư/popup/cánh/icon, theo dõi FPS/nhiệt máy.
+
+
+## v62 — 13/12/2026 — Hạ nhân vật sảnh ở màn dọc
+
+### Phân tích và phạm vi
+- Base main v61 5678511f094cff507186a5de043518f57ba135ec; nhánh boba/v62-ha-nhan-vat-xuong. Không đụng PR #15/v55.
+- HUD bên dưới bí cảnh là sảnh #hub: v51 dành 78px cho #nk51Hud; grid portrait v60 phân phối phần còn lại cho .hb-hero. hubFit/drawHub vẽ sprite với base=70, anchor diễn viên base+3, transform canvas c.height-80*S. Đây là cân đối vùng sảnh, không phải camera trận đấu. Camera draw vẫn làm mượt k=1-exp(-DT*11), bám P; không có offset HUD sảnh.
+- Thêm duy nhất style nk62-hero-lower: @media(orientation:portrait){body.sbOn #hub .hb-hero{transform:translateY(clamp(12px,2vh,18px))}}. Chọn 2% chiều cao viewport, chặn 12–18 CSS px: 844px =>16.88px; 667px=>13.34px. Dịch cả canvas/tên/tiêu đề cùng nhau, không đổi tỉ lệ, canvas clipping, anchor nội bộ hoặc snapshot bay bí cảnh. Màn ngang không khớp media nên +0. Không sửa camera hay quái map.
+
+### Fixture và giới hạn kiểm thử
+- Fixture offline từ toàn bộ HTML/CSS v61, bỏ mọi script, link/tài nguyên ngoài và sự kiện load; bật sbOn, chỉ hiện hub. Không chạy tài khoản/game, không lưu save, không Firebase/Firestore/WebSocket/chat/deploy Firebase. Đây là Chromium harness trong iframe, không phải Safari iPhone thật. Nội dung tên/tài khoản động chưa được populate; không tuyên bố đo sprite alpha thật.
+- DOM getBoundingClientRect, CSS px; canvas góc trên trái trước=>sau: 390x844 (110.047,145.500)=>(110.047,162.380), delta +16.880; 390x667 (110.047,74.000)=>(110.047,87.340), delta +13.340; 844x390 (297.500,20.000)=>(297.500,20.000), delta 0.
+- Điểm chân tham chiếu tính từ hubFit DPR=1, không pet, bob=0, anchor=73: 390x844 (195,425.071)=>(195,441.951); 390x667 (195,319.571)=>(195,332.911); 844x390 (422,168.344) không đổi. Đây là chiếu công thức render, không phải pixel alpha của ảnh nhân vật thực.
+- Khoảng trống nhóm hero tới dock sau sửa: 11.120px / 14.660px trên hai màn dọc. Dock/HUD đứng yên: dock top589/412, HUD top724/547; hero bottom577.880/397.340. Không chồng dock/HUD trong fixture. Ngang canvas/tên/HUD giống base.
+- 25 script inline biên dịch new Function thành công; không chạy bootstrap. Đảo bỏ đúng style trả index về byte main v61; bảo toàn toàn bộ camera/drawEnemy/quái v61, CSS HUD60/51, popup58/thư57/cánh56/icon53. Đó là kiểm hồi quy bằng bất biến byte, KHÔNG phải thao tác popup/thư, hoạt ảnh cánh hay di chuyển map trong gameplay. Chưa đo FPS/Safari/focus/safe-area/notch/dynamic content.
+
+### Bảo toàn và phát hành
+- Index UTF-8 3,316,715 byte, SHA-256 f4113985fd3e3a49925dfa423d0a3dfc8beea56f2cc0644b8475f07921a71a12; 3924 CRLF, 0 LF lẻ. Base 3,316,490 byte / 2cc7abd4e34b4d6bfe03199c005aba6be577f51d29f9bbbc12a836cb4ccd7657. Hai version.txt đúng 62+LF. PATCHES vốn LF: giữ nguyên prefix byte và chỉ append phụ lục này. Nhãn Game version current=52 giữ nguyên.
+- Upload File/Uint8Array qua giao diện GitHub Upload, không editor. Audit raw 4 file sau commit trước PR. Chỉ squash merge sau THẺ APPROVAL v62; sau duyệt mới kiểm Pages success và byte/SHA-256 live khớp squash commit, hai version=62. Phụ lục không tự xác nhận đã merge/live.
+- Checklist iPhone thật: mở dọc thấy nhân vật sảnh hạ vừa phải, tên/cánh không đè bí cảnh/HUD; thử 390x844 và 390x667, xoay ngang bình thường; mở thư và popup, đóng bằng X, bấm nút HUD; bay vào bí cảnh, di chuyển camera theo mượt, quái to v61 giữ đẹp và không bị cắt bất thường; kiểm icon/cánh; thử thanh Safari thu/phóng và notch.

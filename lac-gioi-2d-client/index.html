@@ -183,6 +183,10 @@ body.sbOn #hub .hb-wrap{grid-template-areas:"top" "hero" "guide" "dock"!importan
 body.sbOn #hub .hb-dock{margin-bottom:0!important;padding-bottom:0!important}
 }
 </style>
+<style id="nk62-hero-lower">
+/* V62: portrait lobby only; lower the complete hero group by 2vh (12-18 CSS px). */
+@media(orientation:portrait){body.sbOn #hub .hb-hero{transform:translateY(clamp(12px,2vh,18px))}}
+</style>
 <style id="nk51-lobby-hud">
 /* V51 reversible presentation: remove this style to restore menu/Zalo visibility. */
 #hub{overflow:hidden!important;--nk51-hud-height:78px}

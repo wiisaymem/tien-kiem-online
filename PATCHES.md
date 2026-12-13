@@ -2464,3 +2464,23 @@ PNG phải khớp nguyên byte từ zip, không resize/reencode. Không thêm 2 
 - Upload File/Uint8Array nguyên byte qua GitHub; audit SHA-256 từng file nhánh với ứng viên, prefix PATCHES append-only và compile lại từ raw commit trước PR.
 - Chỉ squash merge sau THẺ APPROVAL riêng; sau đó kiểm Pages success và từng byte/SHA-256 4 file live với squash commit, hai version.txt=59+LF. Phụ lục này không tự xác nhận đã merge/live.
 - Checklist iPhone: đủ 8 map quái đông lại; cult/boss phụ xuất hiện; camp/con tin hoạt động; thường hết ép cao1.10x; cổng ma/coc vẫn mở theo quái; thử thư/popup/cánh/icon và theo dõi lag.
+
+## v60 — Cân đối bảng bí cảnh và HUD dọc (2026-12-13)
+
+### Phạm vi và nguyên nhân
+- Base main v59: 9f28a4714720f13a66cf4960d8611d02e153bf61. Nhánh boba/v60-hud-can-doi; không chạm PR #15 hay nhánh v55.
+- Khi body.sbOn ẩn hb-left/hb-grid, grid portrait cũ vẫn khai báo các hàng trống; padding-bottom của hb-wrap cùng margin/padding-bottom của hb-dock để lại khoảng chết sau hbWarn. Fixture có cảnh báo tái hiện khoảng 42px (không khẳng định là số pixel Safari trong ảnh thật).
+- Chỉ thêm style nk60-portrait-hud trước style v51: media orientation:portrait + body.sbOn; các hàng top/hero/guide/dock, hero minmax(190px,1fr); bỏ hàng legacy đã ẩn. Dock bỏ margin/padding dưới; wrap giữ đệm 8px + safe-area. Không neo HUD absolute/fixed mới, không thu nhỏ canvas hoặc đổi chiều cao HUD. Không tác động trạng thái chưa sbOn và landscape.
+
+### Kiểm thử fixture, không tài khoản
+- Chromium iframe sandbox không chạy script game, không tài khoản, không save, không Firestore/Firebase. Không phải Safari iPhone thật. Dùng CSS/DOM nguồn với dữ liệu giả, body.sbOn và guide giả.
+- 390x844, 390x667: có cảnh báo đỏ, không cảnh báo, ẩn phần trang bị bằng display:none, tên map dài; không tràn ngang viewport/nội bộ; cuối cảnh báo/nút đến HUD 8px; 5 nút HUD qua hit-test và click handler fixture. Bảng tự cuộn ở chiều cao thiếu.
+- 390x320 và 844x390: hình học DOM hub trước/sau CSS giống nhau, viewport không tràn ngang, cả 5 nút HUD nhận hit/click fixture. 390x320 vốn có 1px overflow nội bộ bị overflow-x:hidden cắt, giữ nguyên v59; không tuyên bố đã sửa bố cục ngang cũ.
+- Popup vật phẩm prepPopup với nội dung dài nằm trong cả 4 viewport, body cuộn được. Chat shell dọc có border vượt đáy 2px từ v59; patch không đổi hình học chat. Không kiểm thử nghiệp vụ thư/popup thông báo bằng tài khoản thật; bảo toàn bằng audit byte ngoài block CSS.
+- Parse toàn bộ 25 script inline thực thi bằng Acorn 8.15.0: không lỗi. Đảo patch style trả index về main v59 từng byte; quái v59, popup v58, thư v57, cánh v56, icon v53 và current=52 giữ nguyên.
+
+### Bảo toàn byte và phát hành
+- Chỉ index.html, hai version.txt và PATCHES.md. index giữ CRLF, không LF lẻ; hai version.txt đúng 60+LF theo yêu cầu. PATCHES.md main vốn LF: giữ nguyên prefix từng byte, append LF, không chuyển cả file sang CRLF vì sẽ vi phạm append-only.
+- Upload nguyên byte bằng File/Uint8Array qua GitHub Upload, không editor. Sau commit phải audit SHA-256 cả 4 file, prefix PATCHES và reverse patch, parse lại script raw commit.
+- Chỉ squash merge sau THẺ APPROVAL riêng cho PR v60. Sau duyệt: kiểm Pages success, audit byte/SHA-256 4 file live với squash commit, cả hai version live =60+LF. Mục này chưa xác nhận đã merge/live.
+- Checklist iPhone thật: mở dọc bảng trang bị/bí cảnh, có và không cảnh báo đỏ; khoảng dưới khít với HUD, 5 nút bấm được; thử thu gọn, đổi map, thư và popup; xoay ngang; kiểm quái/cánh/icon và nhãn Game version current=52.

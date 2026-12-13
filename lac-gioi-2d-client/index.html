@@ -3794,6 +3794,7 @@ function pb52Key(){return Object.keys(PB52_COLORS).find(k=>MAPS[k]===M)||null}
 function pb52Special(e){return !e||e.type==='boss'||e.type==='cult'||!!(e.elite||e.leader||e.ksSub||e.coc||e.qtBoss||e.lbBoss||e.divineSkin||e.ks21Mob==='elite'||e.ks21Mob==='general'||e.tu27&&e.type==='tiger')}
 function pb52Ready(){return pb52Image.complete&&pb52Image.naturalWidth===1024&&pb52Image.naturalHeight===1300}
 function pb52Prepare(e,key){
+ if(key==='tram'||key==='dam')return;
  if(pb52List!==enemies||pb52Map!==key){pb52List=enemies;pb52Map=key;pb52Next=0;pb52Masks=new WeakMap();pb52Entries=pb52Pixels=0}
  const cfg=PB52_MAPS[key];if(!cfg||pb52Special(e))return;
  const add=o=>{if(pb52Special(o)||pb52Ids.has(o))return;const pick=cfg.mobs[pb52Next++%cfg.mobs.length];pb52Ids.set(o,pick);o.pb52Id=pick.id;o.bname=pick.bname};
@@ -3827,7 +3828,7 @@ function pb52Mask(img,sx,sy,sw,sh,color){
 }
 const pb52OldDrawEnemy=drawEnemy;
 drawEnemy=function(e){
- const key=pb52Key();if(!key||pb52Special(e))return pb52OldDrawEnemy(e);pb52Prepare(e,key);
+ const key=pb52Key();if(!key||key==='tram'||key==='dam'||pb52Special(e))return pb52OldDrawEnemy(e);pb52Prepare(e,key);
  const original=ctx.drawImage,color=PB52_COLORS[key];
  // Only this enemy's sprite calls are intercepted; restore even after a render error.
  ctx.drawImage=function(img,...a){

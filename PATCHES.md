@@ -2628,3 +2628,30 @@ PNG phải khớp nguyên byte từ zip, không resize/reencode. Không thêm 2 
 - Thú cấp khiên: pháp trận vàng lóe khi khiên tăng, không lóe giả ở trần.
 - Hoả hồ báo địch và Tiên hạc nhặt đồ vẫn có cue; không tăng nhịp/tầm/damage.
 - Kiểm dọc/ngang iPhone, FPS/cảm giác mượt, nóng máy/pin sau chơi lâu; so với v64. Map/quái/HUD/sảnh/save/chat/bảng xếp hạng khác nguyên; Game version vẫn52; hai version.txt live65.
+
+
+## v66 — Giao diện linh thú (13/12/2026)
+
+- Nền: main v65 `0c6e497e8121fb908baabd5ec09367b245fe93a0`; nhánh `boba/v66-giao-dien-linh-thu`.
+- Ấp trứng: bỏ cụm “Bảng tỉ lệ · tổng 100%” và các hàng danh sách/tỉ lệ từng con; thay bằng một khung `opt` nhỏ ngay trên trứng, chỉ phẩm chất và phần trăm lấy trực tiếp từ `nk49Rates()` hiện có.
+- Dùng phù (bổ sung của chủ game): bỏ mô tả bằng chữ và ghi chú chữ trong khu vực chọn phù. Giữ checkbox/hành vi cũ, dùng sprite có sẵn `td_thienco`, kí hiệu ↑ +5% / ↑ +3%, số lượng ×N; màu phẩm đỏ/Hỗn Độn của game. Tên/công dụng vẫn có aria-label cho trình đọc màn hình, không hiện thành chữ. Không đổi mục bán phù đang khoá trong cửa hàng.
+- Dùng lại màu, font, viền, `opt`, `sbtn`, `pri`, `chtab`, các màu phẩm sẵn có. Scoped CSS `.nk49` cho bố cục hero/danh sách/cửa hàng; khung vẽ tách khỏi phần chữ, lưới co giãn, nút/tab tối thiểu 44px, phù 60px. Không thêm asset hoặc thư viện.
+- Phạm vi index: đúng hai vùng UI — style `nk49-pet-ui` và HTML do `nk49EggHTML()` trả về. Không sửa các hàm xử lý ấp, mua, đổi, trang bị, random/tỉ lệ, dữ liệu hoặc chiến đấu. Combat <260, nhịp 2,6 giây, xác suất/hồi/khiên/DOT và FX v65 không thay đổi từng byte; save/load/chat/xếp hạng/cloud/Firebase cũng không đổi.
+- File phát hành: `lac-gioi-2d-client/index.html`, hai `version.txt` = `66\n`, và phụ lục append-only này. Nhãn Game version giữ `current=52`. Upload File/Uint8Array nguyên byte bằng UI GitHub; không dùng editor.
+- Kiểm chứng bản patch: đảo hai vùng sửa trả đúng byte v65; biên dịch script inline; đối chiếu CRLF và SHA-256 trong PR. Fixture chỉ dùng state giả lập trong bộ nhớ, tách khỏi runtime game, không gọi save/persist/Firebase. Ảnh và giới hạn harness ghi trong PR; harness không phải Safari iPhone thật.
+- Không tự merge: PR phải kèm thiết kế/ảnh fixture và được chủ game duyệt qua thẻ trước squash merge. Sau duyệt mới kiểm Pages success, đối chiếu live byte/SHA với squash commit và hai version live66.
+
+### Bổ sung v66 — lưới trứng 4×3 và sprite (13/12/2026)
+
+- Theo yêu cầu bổ sung: lưới túi trứng có 4 cột × 3 hàng; ô có trứng dùng canvas `data-icon="noan_kim"` để `paintIcons` hiện sprite Kim Linh Noãn sẵn có, không còn chữ “Trứng” làm placeholder. Quả trứng lớn vẫn dùng sprite noan_kim hiện có qua `nk49Paint`. Không thêm/crop asset, không vẽ trứng bằng CSS.
+- Bảo toàn sức chứa và giá/logic: túi vẫn tối đa 10 trứng, đúng v65; 2 ô cuối chỉ là ô khoá trang trí (×, aria-disabled), không đọc/ghi state mới. Con số 12 chỉ nằm trong HTML bố cục, không nằm trong logic mua/ấp.
+- Tổng thay đổi index vẫn chỉ hai vùng UI có thể đảo trả nguyên byte v65. Phần dùng phù chỉ sprite `td_thienco` + ↑ +5% / ↑ +3% + ×N, checkbox giữ nguyên selector/sự kiện; không có chữ nhìn thấy trong khu vực dùng phù.
+- Bố cục túi hành trang: tái dùng `kgrid`, `kt`, `ki`, `kc0`, `kd` của Kho; gap 2px, kích thước ô/công thức responsive và style ô trống/ô có vật theo Kho. Chạm ô có trứng mở bảng thông tin bằng native popover, chạm ngoài/× để đóng; ô trống không làm gì, không tự ấp/tiêu trứng. Không gắn các handler mua/bán Kho vào trứng và không tạo state save mới.
+
+### Kiểm thử fixture v66 — trước PR
+
+- 390×844, 390×667, 844×390: 3 tab × 3 kích thước (9 phép đo) không tràn ngang; nhãn tỉ lệ ở trên trứng; lưới đúng 4 cột/3 hàng/12 ô hình thức. Cuộn dọc theo trang và header sticky sẵn có.
+- Chạm ô có trứng: native popover thông tin mở/đóng đúng, trạng thái đóng không hiển thị. Không chạm state save thật.
+- Bật cả 2 phù trong state giả: tỉ lệ [67,23,6.8,3.2]; ấp thử qua handler gốc: 3→2 trứng, phù 2→1 và 1→0, busy bật/tắt đúng, persist chỉ là spy trong bộ nhớ; không có ghi storage/network. 0 trứng khoá nút ấp; 10 trứng hiện 10 sprite + 2 ô khoá; kết quả lần ấp trước hiện lại được.
+- Ảnh: mỗi kích thước có 5 khung nhìn (ấp, túi trứng, thú đang chọn, danh sách cuộn, cửa hàng). Ảnh fixture dựng từ CSS/template/sprite của bản nhánh; vẽ khung cố định thay vòng lặp game, dữ liệu shop/tiền/thú là mẫu. Các thumbnail cũ Hoả hồ/Tiên hạc/Kim Thiềm không nằm trong kiểm thử atlas mới.
+- Không chạy combat/live HUD hoặc game runtime; không coi đây là kiểm thử Safari iPhone thực. Phần ngoài UI được bảo toàn bằng đảo patch/đối chiếu byte; cần kiểm iPhone thủ công sau phát hành.

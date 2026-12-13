@@ -2484,3 +2484,29 @@ PNG phải khớp nguyên byte từ zip, không resize/reencode. Không thêm 2 
 - Upload nguyên byte bằng File/Uint8Array qua GitHub Upload, không editor. Sau commit phải audit SHA-256 cả 4 file, prefix PATCHES và reverse patch, parse lại script raw commit.
 - Chỉ squash merge sau THẺ APPROVAL riêng cho PR v60. Sau duyệt: kiểm Pages success, audit byte/SHA-256 4 file live với squash commit, cả hai version live =60+LF. Mục này chưa xác nhận đã merge/live.
 - Checklist iPhone thật: mở dọc bảng trang bị/bí cảnh, có và không cảnh báo đỏ; khoảng dưới khít với HUD, 5 nút bấm được; thử thu gọn, đổi map, thư và popup; xoay ngang; kiểm quái/cánh/icon và nhãn Game version current=52.
+
+
+## v61 — 13/12/2026 — Quái map lớn hơn và nguy hiểm hơn
+
+### Phạm vi và quyết định đã chốt
+- Base main v60 f041bbb1f7404c39ee86d464a6d29fe9af217893; nhánh boba/v61-quat-to-nguy-hiem. Chỉ client/index.html, hai version.txt=61+LF và phụ lục này. Không chạm PR #15/nhánh v55.
+- Làm rõ theo mã: pb52Key áp dụng art v52 ngay trên cả 8 map. Chủ game đã chọn phương án 2: tăng MỌI quái trên 8 map, kể cả quái dùng art pb52; không còn loại trừ các cá thể ấy theo tên art. Giữ nguyên atlas, PB52_FRAMES, công thức nội bộ Math.min(1.85,52/max), outline/cache v52.
+- Mục tiêu idle theo thân nhân vật hiện tại: thường/cult 1.45x, tinh anh 1.85x, boss 2.35x. Dùng bảng chiều cao alpha đo từ art v60 không đổi (4 nhân vật và art quái); không thêm đọc pixel/canvas hay dry-render mỗi frame trên iPhone. Animation co giãn nên số đo thực có dao động, không tuyên bố từng frame đúng tuyệt đối 1.45x.
+- Chỉ nhân render scale ở drawEnemy và sc của art NK30. Giữ MOB_SCALE=.8, getter bán kính/collision, reach/AI, nhân vật, pet và NPC. Không lọc/rải lại quái; không khôi phục mật độ 6/2/1 v54.
+- HP/maxhp/dmg nhân 1.25, làm tròn số nguyên, sau generator cuối và genMissions; WeakSet theo object chặn áp lại. Guard trước updEnemy/hurtE/drawEnemy bao phủ cá thể sinh động trước tương tác. tuBase.dmg cập nhật theo dmg mới để buff nhóm không trả damage về base cũ.
+- Kỹ năng cố định của cult/boss không đi qua e.dmg: TM/TB nhân 1.25 riêng trên 8 map, tại lúc tính đòn/đạn/vùng kỹ năng. Đạn giữ damage đã tính, không nhân lại lúc trúng. Không nhân toàn cục hurtP; melee e.dmg không bị nhân đôi; grenade/bẫy trận pháp/phản phệ trụ/PvP không đổi.
+
+### Kiểm thử sandbox không tài khoản
+- Hai thế giới cô lập mới, cùng startup RNG và hai seed 61001/61002: đủ 16 lượt map; từng cá thể khớp loại/x/y/ch/qt/leader/boss phụ và số lượng với base. Seed 61001: tram36/dam42/ma65/coc50/ks130/hk80/tu90/mm103; seed 61002: 37/43/65/51/130/80/90/103. Đây là mẫu ngẫu nhiên, không hardcode mật độ.
+- Tất cả HP/maxhp/dmg bằng round(base*1.25); TM/TB đúng base*1.25; tune lặp 10 lần, refill cùng object và sinh lại map không cộng dồn; tuBase khớp. Cá thể mới từ mkEnemy được tune một lần; object ngoài 8 map không đổi. Chưa phải test phiên chơi thật hoặc mọi timer hồi sinh dài hạn.
+- Render từ raw commit 7aed7627846eed9b0f95ffcd2cdcc647e3f74d97: 25 script inline compile. Fixture alpha thân, bỏ glow/weapon-only, 4 nhân vật ở canvas 390x844, mẫu loài của đủ 8 map: thường 1.310–1.460x; tinh anh 1.793–1.876x; boss 2.335–2.393x. Không mẫu thường nào ngoài 1.3–1.5; thứ bậc được giữ.
+- Ma/coc: killsOk false tại G.kills=2 dù botKills/pk=999, true tại G.kills=3; hurtE hạ quái thường tăng G.kills lên 1, không lỗi. Giữ nguyên guard endRaid và cơ chế cổng v59.
+- DOM/CSS 390x844: popup v58 mở/đóng, tiêu đề đúng, hộp và X44px trong viewport; thư v57 hiện thông báo, không nút nhận khi legacy tắt; HUD/nút/cảnh báo giữ hình học đúng base và không tràn ngang trang. Fixture thấy hộp thư legacy rộng392px/x=-1 và focus popup không giữ trong iframe; cả hai kết quả giống hệt base v60, không sửa ngoài phạm vi và không gọi là kiểm focus Safari thật.
+- Sandbox bỏ bootstrap xác thực, dùng storage Map trong bộ nhớ, không tài khoản/save game thật; chỉ tải public static assets, chặn mạng ứng dụng/Firebase và WebSocket. Không gửi chat, không Firestore, không deploy Firebase.
+
+### Bảo toàn và phát hành
+- Index 3,316,490 byte; SHA-256 2cc7abd4e34b4d6bfe03199c005aba6be577f51d29f9bbbc12a836cb4ccd7657; 3920 CRLF, 0 LF lẻ. Đảo đúng 3 thay thế + insertion trả base từng byte, nên CSS v60, popup58/thư57/cánh56/icon53/HUD51 và phần ngoài phạm vi giữ nguyên. Game version current=52.
+- Upload bằng File từ Uint8Array qua giao diện Upload GitHub, không editor. PATCHES main vốn LF: giữ nguyên prefix byte, append LF; hai version đúng 61+LF. Audit raw cả 4 file trước PR/merge.
+- Quái lớn hơn có thể tăng chi phí vẽ trên iPhone; CHƯA đo FPS thật, không hứa không lag. Metrics tham chiếu idle art hiện tại, cần đo lại nếu thay art sau này.
+- Chỉ squash merge sau THẺ APPROVAL riêng v61; sau duyệt kiểm Pages success đúng squash SHA và byte/SHA-256 4 file live, hai version=61. Phụ lục này không tự xác nhận đã merge/live.
+- Checklist iPhone: vào từng map thấy thường to hơn nhân vật; tinh anh/boss tăng theo thứ bậc; quái trâu và đánh đau hơn; art v52 vẫn giữ mẫu/animation nhưng trên map đã được tăng theo chốt mới; cổng ma/coc vẫn đếm hạ quái; thử HUD dọc/ngang, thư/popup/cánh/icon, theo dõi FPS/nhiệt máy.

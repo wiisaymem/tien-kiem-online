@@ -2442,3 +2442,25 @@ PNG phải khớp nguyên byte từ zip, không resize/reencode. Không thêm 2 
 - Upload File tạo trong trình duyệt từ Uint8Array, không editor/đổi đuôi. Kiểm ứng viên: 25 script inline biên dịch, 3.933 CRLF và 0 LF lẻ; đảo insertion khớp từng byte index v57.
 - Fixture cô lập dùng CSS thật và nguồn popup, renderer/storage giả (không game/save/API thật): kiểm chờ loading/login/network/modal/thuOv/ttUnl/lgAsk/tab ẩn/combat, mốc 1.599/1.600ms, cờ đã xem, đóng/mở lại, X/Đóng/nền/Escape, trap focus, storage lỗi và focus lỗi cleanup. Khung 390x844, 390x667, 390x320, 844x390 không tràn ngang, popup trong viewport và nút X thấy được. Đây không phải kiểm thử Safari iPhone thật hoặc phiên game đầy đủ.
 - Phát hành chỉ sau thẻ duyệt riêng cho v58: squash merge, Pages success đúng squash SHA, so byte/SHA-256 4 file live, xác nhận 2 version = 58.
+
+
+## v59 — 13/12/2026 — Trả quái và mật độ về v50, giữ tính năng các bản sau
+
+- Theo phương án A–E đã được chủ game duyệt: nền main v58 1e9e5785a6420a4be0f7c418551a9a2164d2d4e4; tham chiếu v50 5bb77dbee2a4e625ec1b751b65a3699bfe391c4b. Nhánh boba/v59-quat-lai-v50. Không revert nguyên commit.
+- Gỡ trọn khối BEGIN/END V54: helper đo alpha/chiều cao, WeakSet, chọn/lọc 6/2/1, anchor/seed/rải cách xa, wrapper genMap/genMissions và lọc rương/landmark đi kèm. Generator, cult, boss phụ, quái camp/con tin, vị trí sinh và rương boss cũ hoạt động lại. Không sửa AI, chỉ số, loot algorithm hoặc timer triệu hồi.
+- Bỏ 2 điểm scale pb54: NK30ArtDraw thường sc=1 / boss 1.35; pb52Draw giữ nguyên công thức v52 Math.min(1.85,52/max). MOB_SCALE=.8 giữ nguyên. Không ép mọi sprite thành pixel v50: art 15 mẫu/atlas/tên/viền/cache v52 được giữ nguyên theo chốt. Art v30 không đổi.
+- Trả ngưỡng/nhãn boss KS/HK/TU về 3/4/3. Giữ riêng ngoại lệ cổng ma/coc của v54: G.kills, guard endRaid ma và mô tả hạ quái; giữ ba hài cốt/tuyến cốc và hai phù mỗi Trấn Ma quan. Có cult trở lại nhưng luật cổng không trở lại botKills như v50.
+- Giữ nguyên HUD v51, icon v53, hệ mua cánh v56, thư v57, popup v58; Game version current=52. Chỉ client/index.html, hai version.txt=59+LF và nối phụ lục này vào PATCHES.md; prefix nhật ký cũ giữ nguyên. Không đụng PR #15/nhánh v55, Firebase/Firestore, chat/save người chơi, combat hay linh thú.
+
+### Kiểm thử trước PR (sandbox, không tài khoản)
+- 25 script inline biên dịch được. HTML ứng viên 3879 CRLF, 0 LF lẻ; không còn pb54/PB54. Đảo đúng 9 phép thay thế trả lại chính xác chuỗi UTF-8/CRLF main v58; không rewrite file bằng editor.
+- Hai lượt gọi generator thật đủ 8 map, mạng ứng dụng bị chặn bằng CSP connect-src none và fetch/WebSocket chặn; localStorage chỉ Map trong bộ nhớ; bỏ bootstrap xác thực, RAF/timer tự chạy. Không đăng nhập game hoặc truy cập dữ liệu tài khoản.
+- Lượt 1, trước/sau genMissions: tram 32/37, dam 38/46, ma 56/64, coc 44/52; camp thêm 3/6/6/6 cá thể mới, con tin thêm 2 mỗi map. Lượt 2: tram 31/36, dam 39/46, ma 56/64, coc 44/53; camp thêm 3/5/6/7. Đây là mẫu sinh ngẫu nhiên, không hardcode tổng.
+- Cả hai lượt: KS 130=104 thường+17 đặc biệt+6 cult+3 boss; HK 80=70 thường+6 cult+4 boss; TU 90=60 thường+18 tinh anh+9 cult+3 boss; MM 103=96 thường+6 cult+1 boss. Bốn map này genMissions trả [] như generator cũ.
+- Hàm render gọi drawEnemy đại diện 9 cá thể ở canvas 390x844 không ném lỗi. Giới hạn: công cụ chụp hiển thị canvas đen, nên CHƯA xác minh hình ảnh trực quan, đầy đủ atlas/fallback hoặc giao diện popup bằng ảnh; không gọi đây là test Safari iPhone thật. Bảo toàn popup/thư/cánh/icon bằng đối chiếu byte ngoài phạm vi patch.
+- Mật độ v50 cao hơn nhiều so với 9 tác thể v54; CHƯA đo FPS iPhone thật, không hứa không tụt FPS.
+
+### Phát hành sau thẻ duyệt
+- Upload File/Uint8Array nguyên byte qua GitHub; audit SHA-256 từng file nhánh với ứng viên, prefix PATCHES append-only và compile lại từ raw commit trước PR.
+- Chỉ squash merge sau THẺ APPROVAL riêng; sau đó kiểm Pages success và từng byte/SHA-256 4 file live với squash commit, hai version.txt=59+LF. Phụ lục này không tự xác nhận đã merge/live.
+- Checklist iPhone: đủ 8 map quái đông lại; cult/boss phụ xuất hiện; camp/con tin hoạt động; thường hết ép cao1.10x; cổng ma/coc vẫn mở theo quái; thử thư/popup/cánh/icon và theo dõi lag.

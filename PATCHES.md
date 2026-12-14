@@ -2748,3 +2748,20 @@ Phụ lục này thay thế mô tả FX/giá sơ bộ v68 ở trên; không sử
 - Kiểm thử handler mua thật bằng save giả cô lập: 36/36 (3 bộ x 4 class x số dư 38999/39000/78000), lần đầu không trừ, xác nhận lần hai trừ đúng 39000, thiếu tiền không mua; không gọi persist thật.
 - Audit: biên dịch 25/25 script inline và toàn bộ JS ngoại trang; giữ 3954 CRLF index và current=52. Đảo 4 sửa cuối về nhánh sơ bộ rồi đảo unified patch về main v67 khớp từng byte cả 5 file. Hai version.txt giữ 68\n. SHA-256 cuối ghi trong PR.
 - Không sửa combat/balance cũ, FX v65/v66/v67, Firestore/Firebase, PR #15/v55. Chưa phát hành trước duyệt squash riêng; sau merge cần Pages success và đối chiếu byte/SHA live với squash commit.
+
+## v69 — Bonus tốc độ ngoại trang theo bộ (2026-12-14)
+
+- Base main v68: 5c357089d4244b1699f62f1a6dd3ac63b76e8f85. Nhánh boba/v69-bonus-toc-do-ngoai-trang.
+- Chủ game đã chốt bảng phân bổ: mỗi bộ đúng MỘT chỉ số; r4 Vàng/Địa phẩm 5%, r5 Thiên phẩm 7%, r6 Hỗn Độn 10%. Hai chỉ số còn lại giữ nguyên.
+- Di chuyển: thanhvan 5%; bangtam, bachy, tuloi 7%; phuonghoang, kiemvu_hondon 10%.
+- Truyền tống: uminh 5%; tukim, tinhhai, huyety 7%; daibang, xahoang_hondon 10%.
+- Mở rương: mecngoc 5%; thanhlong, hoalien 7%; hondon, phutrieu_hondon 10%.
+- curOutfit() giữ kiểm tra sở hữu; Hàn Lập đọc save.outfit, class khác đọc save.outfitWear[ch]. Tháo/đổi bộ được đọc lại tại điểm tính, không ghi bonus vào save, không tích lũy.
+- Chỉ 4 điểm vá index.html: thêm bảng NK69_OUTFIT_STAT/hàm nk69OutfitSpeed; nhân tốc độ đi (nền 190 và các nguồn cũ); chia exNeed() đã có (EXTRACT_T=5, Cổ Ma/túi/giảm thời gian cũ); nhân tiến trình P.searchT (ngưỡng 1.1/2/2.4/3/4 giây). +10% tốc độ = thời gian /1.10, không phải thời gian -10%.
+- Không nhân toàn bộ dt; không đổi dash/thuấn di kỹ năng, combat, ngắt truyền tống/rương, giá, màu, FX, hay Firebase.
+- File thay đổi: lac-gioi-2d-client/index.html; version.txt; lac-gioi-2d-client/version.txt; PATCHES.md (chỉ nối cuối). ngoai-trang-langphong.js giữ nguyên. Hai version.txt là 69 + LF; Game version current=52 giữ nguyên.
+- Audit: index giữ CRLF; PATCHES giữ nguyên toàn bộ prefix LF của v68. Đảo 4 patch index trả chính xác từng byte v68; 25 inline scripts và ngoai-trang-langphong.js compile thành công. SHA-256 audit trước/sau và đối chiếu đọc lại commit được báo trong PR.
+- Fixture cô lập, trích đúng hàm/biểu thức production và save giả: 272 tổ hợp = 17 bộ × 4 class × 4 cấu hình nguồn cũ; 30.534 assertions đạt. Kiểm đúng một chỉ số 5/7/10%, hai chỉ số khác không đổi; tháo bộ, chưa sở hữu, id sai về gốc; gọi 100 lần không tích lũy; pet/tu luyện/slow/Cổ Ma/bpEx vẫn giữ. Không đăng nhập game, không đụng save thật, không gọi Firebase.
+- Giới hạn: harness logic không phải Safari iPhone thật, không đo FPS; chưa thay thế test thao tác/hiển thị trên iPhone 390px.
+- Phát hành: PR trước; chờ thẻ duyệt riêng trước squash merge. Sau merge mới xác nhận Pages success và đối chiếu live từng byte/SHA với squash commit.
+- Checklist iPhone 390px sau phát hành: tải lại v69; thử bộ đại diện mỗi nhóm/bậc; chỉ chỉ số được gán tăng; đổi/tháo tắt ngay; đo quãng đường/thời gian rương/truyền tống cùng điều kiện; kiểm pet/tu luyện không mất, bị đánh vẫn ngắt như cũ; rà shop giá/màu/FX không đổi.

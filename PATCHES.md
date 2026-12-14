@@ -2732,3 +2732,19 @@ PNG phải khớp nguyên byte từ zip, không resize/reencode. Không thêm 2 
 - Giữ newline từng file: index CRLF (3954 cặp), JS/PATCHES/version LF như base. Upload Uint8Array/File qua giao diện GitHub, không dùng editor.
 - Đã biên dịch 25 script inline không rỗng và file JS; đảo thay đổi index/JS trả lại base. Audit byte/SHA-256 từng file và kiểm diff phạm vi được ghi trong PR trước duyệt. PATCHES append-only, không sửa lịch sử.
 - Chỉ squash sau khi chủ game chấp nhận trang xem thử và duyệt thẻ squash riêng. Sau duyệt mới kiểm Pages success, bytes/SHA live với squash commit và cả hai version live = 68.
+
+
+## 14/12/2026 — v68 chốt FX11 đã duyệt, giá 39.000 LT/bộ
+
+Phụ lục này thay thế mô tả FX/giá sơ bộ v68 ở trên; không sửa lịch sử. Chủ game duyệt ngoại hình FX11 và yêu cầu mỗi bộ 39k LT. LT là Linh thạch hiển thị trong ví; cơ chế shop dùng save.money.
+
+- kiemvu_hondon — Kiếm Vũ Hỗn Độn: thân RGB (222,247,255), viền (255,225,132), giá 39000 LT. Năm kiếm mảnh đứng, lưỡi xanh lá hai cạnh song song, chuôi đậm, viền/vệt vàng; bay vòng trước/sau sprite. Bát quái sau lưng ngang vai, pháp trận chân nhịp sáng, kim tuyết.
+- xahoang_hondon — Xà Hoàng Hỗn Độn: thân (48,245,115), viền (246,239,191), giá 39000 LT. Hai rắn xanh/vàng xoắn dọc vai tới chân 1,8 vòng/con, xoay trước/sau thân; đầu dữ sau vai có 12 vảy mang, khói độc mềm nổi lên, pháp trận chân.
+- phutrieu_hondon — Phù Triệu Hỗn Độn: thân (238,92,242), viền (255,218,112), giá 39000 LT. Bốn phù vàng nhỏ, đại phù vàng sau lưng, bút thần trên đầu, giấy chuyển sắc/viền kép, kim sa rơi.
+- Cả ba dùng đúng mask nhuộm hiện có cho hanlap/uyen/hoadiep/loivan. Chỉ FX procedural canvas, không asset mới. FX chỉ khi mặc đúng ID, trả áo gốc tắt FX.
+- Nhận qua mục Ngoại trang: chọn class, MUA và xác nhận lần hai, trừ 39000 LT rồi sở hữu/mặc; đã sở hữu bấm MẶC. save.outfits giữ sở hữu, save.outfit cho Hàn Lập và save.outfitWear[class] cho class khác. Không field save mới, không tặng bộ, không ghi save thật.
+- Fixture cô lập dùng sprite thật và hàm FX11 đã duyệt: https://nxqaxt6osw64k42c.boba.page/BwQ1vbl10ALSUL8v-TbXtg/index.html . Hàm FX11 SHA-256 feeff578ea096ab15e2bb5f6abf18484e279fc1ca68cfcd17980d67719740e99; đưa vào game chỉ đổi tên hàm drawChaos68.
+- Fixture: đủ 3 bộ x 4 class, 12/12 mask đổi RGB/giữ alpha và vùng ngoài mask; lớp trước/sau được sprite che đúng cả 4 class. Ảnh chốt ở 390x844, 390x667, 844x390. Không phải Safari iPhone thật, chưa đo FPS.
+- Kiểm thử handler mua thật bằng save giả cô lập: 36/36 (3 bộ x 4 class x số dư 38999/39000/78000), lần đầu không trừ, xác nhận lần hai trừ đúng 39000, thiếu tiền không mua; không gọi persist thật.
+- Audit: biên dịch 25/25 script inline và toàn bộ JS ngoại trang; giữ 3954 CRLF index và current=52. Đảo 4 sửa cuối về nhánh sơ bộ rồi đảo unified patch về main v67 khớp từng byte cả 5 file. Hai version.txt giữ 68\n. SHA-256 cuối ghi trong PR.
+- Không sửa combat/balance cũ, FX v65/v66/v67, Firestore/Firebase, PR #15/v55. Chưa phát hành trước duyệt squash riêng; sau merge cần Pages success và đối chiếu byte/SHA live với squash commit.

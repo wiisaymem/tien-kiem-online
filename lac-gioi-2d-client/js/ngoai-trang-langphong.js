@@ -1,5 +1,8 @@
 (function () {
   const PALETTES = {
+    kiemvu_hondon: {"rgb":[222,247,255],"trim":[255,225,132],"hue":0.52,"sat":0.28,"val":1.42,"maxSat":0.28,"glow":"165,243,252","type":"chaos68_sword"},
+    xahoang_hondon: {"rgb":[48,245,115],"trim":[246,239,191],"hue":0.39,"sat":1.25,"val":1.2,"glow":"74,255,143","type":"chaos68_cobra"},
+    phutrieu_hondon: {"rgb":[238,92,242],"trim":[255,218,112],"hue":0.84,"sat":1.18,"val":1.16,"glow":"244,114,230","type":"chaos68_talisman"},
     daibang:     { hue: 0.11, sat: 1.28, val: 1.14, rgb: [245, 178, 28],  trim: [255, 238, 140], glow: "251,191,36",  type: "eagle" },
     phuonghoang: { hue: 0.59, sat: 1.22, val: 1.08, rgb: [37, 132, 245],  trim: [253, 224, 71],  glow: "56,189,248",  type: "loidon" },
     hondon:      { hue: 0.12, sat: 1.20, val: 1.12, rgb: [245, 158, 11],  trim: [254, 240, 138], glow: "250,204,21",  type: "chaos" },
@@ -81,7 +84,7 @@
         } else if (isCloak) {
           const contrastL = L < 0.42 ? L * 0.88 : L * 1.12;
           const targetL = Math.min(0.88, Math.max(0.13, contrastL * pal.val));
-          const targetS = Math.min(1.0, Math.max(0.52, S * pal.sat + 0.38));
+          const targetS = Math.min(pal.maxSat ?? 1.0, Math.max(0.52, S * pal.sat + 0.38));
           const [nr, ng, nb] = hslToRgb(pal.hue, targetS, targetL);
           d[i]     = Math.min(255, Math.round(nr * 0.70 + pal.rgb[0] * 0.30 * L * 1.45));
           d[i + 1] = Math.min(255, Math.round(ng * 0.70 + pal.rgb[1] * 0.30 * L * 1.45));
@@ -187,7 +190,7 @@
           } else if (isRobe) {
             const cL = L < 0.40 ? L * 0.90 : L * 1.12;
             const tL = Math.min(0.86, Math.max(0.14, cL * pal.val));
-            const tS = Math.min(1.0, Math.max(0.55, S * pal.sat + 0.35));
+            const tS = Math.min(pal.maxSat ?? 1.0, Math.max(0.55, S * pal.sat + 0.35));
             const [nr, ng, nb] = hslToRgb(pal.hue, tS, tL);
             d[i]     = Math.min(255, Math.round(nr * 0.68 + pal.rgb[0] * 0.32 * L * 1.5));
             d[i + 1] = Math.min(255, Math.round(ng * 0.68 + pal.rgb[1] * 0.32 * L * 1.5));
@@ -208,7 +211,7 @@
           } else if (isDressPink) {
             const cL = L < 0.42 ? L * 0.90 : L * 1.10;
             const tL = Math.min(0.85, Math.max(0.16, cL * pal.val));
-            const tS = Math.min(1.0, Math.max(0.55, S * pal.sat + 0.30));
+            const tS = Math.min(pal.maxSat ?? 1.0, Math.max(0.55, S * pal.sat + 0.30));
             const [nr, ng, nb] = hslToRgb(pal.hue, tS, tL);
             d[i]     = Math.min(255, Math.round(nr * 0.65 + pal.rgb[0] * 0.35 * L * 1.4));
             d[i + 1] = Math.min(255, Math.round(ng * 0.65 + pal.rgb[1] * 0.35 * L * 1.4));
@@ -454,6 +457,70 @@
     c.restore();
   }
 
+  /* V68: cosmetic-only, bounded procedural outfit FX; no particles or saved state. */
+  function drawChaos68(c, pal, x, y, t, s, front) {
+    c.save(); c.translate(x, y); c.scale(s, s);
+    c.lineCap = "round"; c.lineJoin = "round";
+    const TAU = Math.PI * 2;
+    if (!front) {
+      c.strokeStyle = "rgba(" + pal.glow + ",0.38)"; c.lineWidth = 1;
+      c.beginPath(); c.ellipse(0, -1, 22, 6, 0, t * .5, t * .5 + TAU); c.stroke();
+    }
+    if (pal.type === "chaos68_cobra") {
+      if (front) {
+        c.translate(Math.sin(t * 1.4) * 2, -72 + Math.sin(t * 2) * 2);
+        c.strokeStyle = "rgba(180,255,204,.42)"; c.lineWidth = 1.1;
+        c.beginPath(); c.ellipse(0, 0, 18, 16, Math.sin(t) * .06, 0, TAU); c.stroke();
+        c.fillStyle = "rgba(40,210,105,.78)"; c.strokeStyle = "#d9ffd7";
+        c.beginPath(); c.moveTo(0,-12); c.bezierCurveTo(-17,-14,-18,6,-3,13);
+        c.lineTo(3,13); c.bezierCurveTo(18,6,17,-14,0,-12); c.fill(); c.stroke();
+        c.strokeStyle = "#ffe6a1"; c.lineWidth = .8;
+        for (const side of [-1,1]) {
+          for (let k=0;k<3;k++) { c.beginPath(); c.moveTo(side*4,-5+k*4); c.lineTo(side*(11-k),-7+k*5); c.stroke(); }
+        }
+        c.strokeStyle = "#29f388"; c.lineWidth = 4;
+        c.beginPath(); c.moveTo(0,-5); c.bezierCurveTo(-4,5,5,11,0,17); c.bezierCurveTo(-9,23,14,23,10,16); c.stroke();
+        c.fillStyle = "#b4ffbc"; c.beginPath(); c.ellipse(0,-7,4.2,5.4,0,0,TAU); c.fill();
+        c.fillStyle = "#173a20"; c.fillRect(-3,-9,1.5,1.5); c.fillRect(1.5,-9,1.5,1.5);
+        c.strokeStyle = "#fff2b9"; c.lineWidth = 1.1;
+        c.beginPath(); c.moveTo(-4,-12); c.lineTo(-5,-17); c.lineTo(0,-14); c.lineTo(4,-18); c.lineTo(4,-12); c.stroke();
+        c.strokeStyle = "#ffb1c9"; c.lineWidth = .7; c.beginPath(); c.moveTo(0,-3); c.lineTo(0,1); c.lineTo(-2,3); c.moveTo(0,1); c.lineTo(2,3); c.stroke();
+      }
+    } else {
+      const sword = pal.type === "chaos68_sword", count = sword ? 3 : 4;
+      if (!sword && !front) {
+        c.strokeStyle = "rgba(255,219,137,.55)";
+        c.beginPath();
+        for (let k=0;k<=32;k++) { const a=k/32*TAU*1.5+t*.65,r=3+k*.38,px=Math.cos(a)*r,py=-3+Math.sin(a)*r*.32; k?c.lineTo(px,py):c.moveTo(px,py); } c.stroke();
+      }
+      for (let i=0;i<count;i++) {
+        const a=t*(sword?1.5:1.05)+i*TAU/count;
+        if ((Math.sin(a)>=0)!==front) continue;
+        if (sword) {
+          for (let j=1;j<=5;j++) {
+            const b=a-j*.085;
+            c.strokeStyle="rgba(165,243,252,"+(.28*(1-j/6))+")"; c.lineWidth=2-j*.25;
+            c.beginPath(); c.moveTo(Math.cos(b)*27,-30+Math.sin(b)*11); c.lineTo(Math.cos(b-.09)*27,-30+Math.sin(b-.09)*11); c.stroke();
+          }
+        }
+        c.save(); c.translate(Math.cos(a)*27,-30+Math.sin(a)*11); c.rotate(sword?Math.cos(a)*.45:Math.sin(a)*.3);
+        c.shadowColor="rgb("+pal.glow+")"; c.shadowBlur=4;
+        if (sword) {
+          c.fillStyle="#edfdff"; c.strokeStyle="#9fe8f5"; c.lineWidth=.65;
+          c.beginPath(); c.moveTo(0,-14); c.lineTo(2,-9); c.lineTo(1.4,4); c.lineTo(-1.4,4); c.lineTo(-2,-9); c.closePath(); c.fill(); c.stroke();
+          c.shadowBlur=0; c.fillStyle="#ffe18b"; c.fillRect(-4,4,8,1.5); c.fillRect(-.8,5,1.6,4);
+        } else {
+          c.fillStyle="#fff0b4"; c.fillRect(-4,-9,8,17); c.shadowBlur=0;
+          c.strokeStyle="#b936a9"; c.lineWidth=.9;
+          c.beginPath(); c.moveTo(-2,-6); c.lineTo(2,-6); c.moveTo(0,-7); c.lineTo(0,5); c.moveTo(-2,-2); c.lineTo(2,0); c.lineTo(-2,3); c.lineTo(2,5); c.stroke();
+          c.fillStyle="#ffc95e"; c.fillRect(-4,-9,8,2);
+        }
+        c.restore();
+      }
+    }
+    c.restore();
+  }
+
   function patchSkinFx() {
     const F = window.SKINFX;
     if (!F || F.__lpPatched) return;
@@ -463,6 +530,7 @@
     F.back = (c, id, x, y, t, m, d, s) => {
       const pal = PALETTES[id];
       if (!pal) return origBack(c, id, x, y, t, m, d, s);
+      if (pal.type.startsWith("chaos68_")) return drawChaos68(c, pal, x, y, t, s || 1, false);
       const sc = s || 1;
       const moving = !!m;
       c.save();
@@ -608,6 +676,7 @@
     F.front = (c, id, x, y, t, m, d, s) => {
       const pal = PALETTES[id];
       if (!pal) return origFront(c, id, x, y, t, m, d, s);
+      if (pal.type.startsWith("chaos68_")) return drawChaos68(c, pal, x, y, t, s || 1, true);
       const sc = s || 1;
       c.save();
       c.globalCompositeOperation = "lighter";

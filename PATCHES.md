@@ -2765,3 +2765,17 @@ Phụ lục này thay thế mô tả FX/giá sơ bộ v68 ở trên; không sử
 - Giới hạn: harness logic không phải Safari iPhone thật, không đo FPS; chưa thay thế test thao tác/hiển thị trên iPhone 390px.
 - Phát hành: PR trước; chờ thẻ duyệt riêng trước squash merge. Sau merge mới xác nhận Pages success và đối chiếu live từng byte/SHA với squash commit.
 - Checklist iPhone 390px sau phát hành: tải lại v69; thử bộ đại diện mỗi nhóm/bậc; chỉ chỉ số được gán tăng; đổi/tháo tắt ngay; đo quãng đường/thời gian rương/truyền tống cùng điều kiện; kiểm pet/tu luyện không mất, bị đánh vẫn ngắt như cũ; rà shop giá/màu/FX không đổi.
+
+
+## v70 — Ảnh nền thẻ phó bản từ map thật
+
+- Base: main v69 `1655207e142d2ba0a7c8c42b2b508b92707906e4`. Chủ game đã duyệt cả 8 ảnh và cho phép bắt đầu code; merge cần duyệt riêng.
+- Thêm 8 WebP 720×315 trong `lac-gioi-2d-client/assets/maps/banner_<id>.webp`: tram, dam, ma, coc, ks, hk, tu, mm. Ảnh trích terrain/trang trí từ procedural map v69 bằng harness cô lập, không AI/không vẽ thêm.
+- Chỉ đổi banner canvas trong #mCards thành CSS background cover/center, giữ gradient fallback; bypass nhánh gradient !important/return sớm chỉ cho danh sách. Không đổi thân nk45MapBackground/mbImg.
+- Lazy: IntersectionObserver root mapSel, margin180px; chỉ gán URL khi gần viewport, không preload8. Có scroll/resize fallback khi thiếu IO, ngắt observer cũ khi render lại.
+- Không đổi HUD, màn chuẩn bị, nền chiến đấu, kích thước thẻ, chọn thẻ, điều kiện vào, combat/balance/FX/ngoại trang. Không Firebase/Firestore, không game login/chat/save. Không đụng PR15/v55.
+- Hai version.txt = 70 LF; giữ current=52. Index giữ CRLF. Hai anchor thay thế duy nhất, đảo patch khôi phục v69 đúng byte; 25 script inline biên dịch không lỗi. SHA-256 từng file được audit trước commit và đối chiếu raw nhánh.
+- Fixture cô lập: 12/12 pass — helper không preload, đủ8thẻ, gradient+kích thước cũ, hidden không request, gần viewport chỉ2ảnh, lỗiảnh giữgradient, rerender ngắtobserver, đủ8ảnhready, redraw không đèảnh, HUD dùng nhánhcũ, noIO hidden, noIO chỉ2ảnhgần.
+- Giới hạn: harness cô lập; chưa Safari iPhone thật, chưa đo FPS. Mục tiêu35–70KB/ảnh, trần mềm100KB; tram77,144B/mm80,914B vượt mục tiêu nhưng dưới trần; tổng522,912B.
+- Phát hành: UI upload File/Uint8Array nguyên byte, không editor. PR cần approval riêng trước squash merge. Sau duyệt mới kiểm Pages/live SHA/version70. Không deploy Firebase/tienkiem.web.app.
+- Checklist iPhone sau phát hành: Safari390px mở danh sách, cuộn đủ8ảnh; kiểm không vỡ chiều cao/chữ/chọnthẻ; mạngchậm/lỗiảnh còn gradient; không tải8ảnh mànđầu; HUD/chuẩnbị/chiếnđấu giữ nguyên.

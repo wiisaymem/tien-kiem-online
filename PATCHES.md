@@ -2691,3 +2691,44 @@ PNG phải khớp nguyên byte từ zip, không resize/reencode. Không thêm 2 
 - Chỉ bốn file được phép đổi: lac-gioi-2d-client/index.html, version.txt, lac-gioi-2d-client/version.txt, PATCHES.md. Upload File/Uint8Array qua UI GitHub, không editor. SHA từng file và ảnh fixture ghi trong PR.
 - Không đụng PR #15/nhánh v55, repo pham-nhan-truyen, Firestore/Firebase/deploy Firebase.
 - Cần duyệt thiết kế và giới hạn fixture trước squash; sau merge kiểm Pages thành công, đối chiếu live từng byte/SHA và hai version.txt=67. Checklist iPhone: mang thú buff/thú đánh; đúng nút; dùng/hồi30s/chặn spam; heal giáp→HP/không giáp; FX khác; dọc/ngang; cảm ứng/mượt.
+
+
+## 14/12/2026 — v68: Ba ngoại trang Hỗn Độn (chờ duyệt ngoại hình và squash)
+
+- Base: main v67, squash 923def7d296641e894be1688356e8ef877d652f6. Nhánh boba/v68-ngoai-trang-hon-don; không sửa PR #15/v55.
+- Bám hệ thống ngoại trang có sẵn, không vẽ lại nhân vật: PALETTES/buildRecoloredSheets cho Hàn Lập, CHAR_PALETTES/recolorPixels và mask riêng cho Uyển, Hoa Điệp, Lôi Vân. Giữ vùng cloak/trim/inner, độ sáng tối, alpha và cache.
+- Hỗn Độn Chí Tôn Bào hiện có (hondon) dùng thân RGB (245,158,11), viền (254,240,138), cánh thánh quang vàng và pháp trận/bát quái. Không thay bộ này.
+
+### Tên/id, màu và FX mới
+
+| Tên | id | Thân RGB | Viền RGB | FX procedural |
+| --- | --- | --- | --- | --- |
+| Kiếm Vũ Hỗn Độn | kiemvu_hondon | 222,247,255 | 255,225,132 | 3 phi kiếm bạc cyan quay quanh người, vệt 5 đoạn/kiếm, tách lớp trước/sau |
+| Xà Hoàng Hỗn Độn | xahoang_hondon | 48,245,115 | 246,239,191 | 1 hổ mang chúa lục quang lơ lửng trên đầu, mang mở, vương miện vàng, halo quanh mang |
+| Phù Triệu Hỗn Độn | phutrieu_hondon | 238,92,242 | 255,218,112 | 4 lá phù giấy vàng sáng, nét phù tím hồng, xoáy nhỏ 32 đoạn, tách lớp trước/sau |
+
+- RGB là palette mục tiêu, không ép mọi pixel áo về một màu phẳng. Kiếm Vũ có maxSat=0.28 riêng để giữ sắc bạc trắng ánh cyan; các palette cũ vẫn dùng ngưỡng cũ.
+- SKINFX.back/front chỉ đi vào drawChaos68 với type chaos68_* tương ứng; không lưu particle/timer riêng, không thêm ảnh mới, số phần tử hữu hạn, canvas save/restore. Không thay FX v65/v67 khác.
+- Dùng sprite có sẵn từ manifest/pack của v67: assets/thanhtruc/thanhtruc.png; assets/uyen/uyen_hd.png; assets/hoadiep/hoadiep.png; assets/loivan/idle_down.png (được pack thành assets/pack*.js và assets/d/*.bin). Không có nguồn ảnh/asset mới.
+
+### Nhận, mua và mặc — giữ cơ chế cũ
+
+- Đăng ký thêm 3 mục OUTFITS, r=6 (Hỗn Độn phẩm), giá 50.000.000 tiền game/bộ, ngang ba bộ cao cấp sẵn có. Không thay giá cũ, không cộng chỉ số, không đổi balance/combat.
+- Mục Ngoại trang (#ntPage) → chọn class → MUA → bấm xác nhận lần hai: cơ chế cũ trừ save.money, ghi quyền sở hữu save.outfits[id] và tự mặc. Bộ đã sở hữu dùng nút MẶC; có thể đổi về trang phục gốc.
+- Giữ schema: Hàn Lập dùng save.outfit; ba class còn lại dùng save.outfitWear[ch]. Không thêm save field, migration hay cấp phát đồ ngoài cơ chế cũ.
+
+### Kiểm thử cô lập, không tài khoản
+
+- Trang thử: https://u4zfng74rjrid3xc.boba.page/wRLAvAqbC-61l-VlTrF3Eg/index.html (link Boba có hạn đến 21/12/2026 nếu không cập nhật). Chưa phát hành live, không đăng nhập game thật, không đọc/ghi save, không gọi Firebase/Firestore.
+- Fixture dùng cùng file JS ngoại trang commit 0bdde4a693ae80b26ad0d93ad2dc56704247b7de, kiểm SHA-256 41b2161bfa8c5c5cd3b90118b8251bfe2d8f33fe7eb9094ae0b0b0e9b9ab9cdf trước khi chạy. Dùng frame idle đầu từ sprite thật, phóng to để nhìn màu, không chạy toàn bộ game.
+- Đủ 4 class × từng bộ mới = 12 mẫu; số pixel RGB thay đổi mỗi bộ: hanlap 3820, uyen 1686, hoadiep 4005, loivan 529. Cả 12 mẫu: không đổi alpha; không đổi pixel phía trên ngưỡng mask y=104/121/118/180 tương ứng.
+- Kiểm gọi FX khi đổi áo bằng wrapper SKINFX: mỗi bộ khi bỏ mặc 0 lần gọi back/front cho id đó; khi mặc lại 8 lần (4 class × 2 lớp). Không có FX tồn dư qua state riêng.
+- Ảnh tổng hợp fixture đủ 12 mẫu ở 390×844, 390×667, 844×390, frame t=1.3s. Ảnh được render độc lập vì screenshot canvas trong phiên trình duyệt GitHub bị đen; không dùng các ảnh đen làm bằng chứng màu. Ảnh và link trang thử đính trong PR.
+- Giới hạn: harness Chromium/canvas, KHÔNG phải Safari iPhone thật; chưa đo FPS; chưa kiểm chạy/đánh/combat hay UI mua/mặc trên tài khoản thật. Giữ nguyên các đường gọi đó bằng kiểm tra phạm vi patch.
+
+### Phạm vi và phát hành
+
+- Chỉ đổi lac-gioi-2d-client/index.html, lac-gioi-2d-client/js/ngoai-trang-langphong.js, version.txt, lac-gioi-2d-client/version.txt và phụ lục này. Hai version.txt = 68 + LF. Giữ Game version current=52.
+- Giữ newline từng file: index CRLF (3954 cặp), JS/PATCHES/version LF như base. Upload Uint8Array/File qua giao diện GitHub, không dùng editor.
+- Đã biên dịch 25 script inline không rỗng và file JS; đảo thay đổi index/JS trả lại base. Audit byte/SHA-256 từng file và kiểm diff phạm vi được ghi trong PR trước duyệt. PATCHES append-only, không sửa lịch sử.
+- Chỉ squash sau khi chủ game chấp nhận trang xem thử và duyệt thẻ squash riêng. Sau duyệt mới kiểm Pages success, bytes/SHA live với squash commit và cả hai version live = 68.

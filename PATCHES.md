@@ -2655,3 +2655,39 @@ PNG phải khớp nguyên byte từ zip, không resize/reencode. Không thêm 2 
 - Bật cả 2 phù trong state giả: tỉ lệ [67,23,6.8,3.2]; ấp thử qua handler gốc: 3→2 trứng, phù 2→1 và 1→0, busy bật/tắt đúng, persist chỉ là spy trong bộ nhớ; không có ghi storage/network. 0 trứng khoá nút ấp; 10 trứng hiện 10 sprite + 2 ô khoá; kết quả lần ấp trước hiện lại được.
 - Ảnh: mỗi kích thước có 5 khung nhìn (ấp, túi trứng, thú đang chọn, danh sách cuộn, cửa hàng). Ảnh fixture dựng từ CSS/template/sprite của bản nhánh; vẽ khung cố định thay vòng lặp game, dữ liệu shop/tiền/thú là mẫu. Các thumbnail cũ Hoả hồ/Tiên hạc/Kim Thiềm không nằm trong kiểm thử atlas mới.
 - Không chạy combat/live HUD hoặc game runtime; không coi đây là kiểm thử Safari iPhone thực. Phần ngoài UI được bảo toàn bằng đảo patch/đối chiếu byte; cần kiểm iPhone thủ công sau phát hành.
+
+## v67 — Skill buff linh thú chủ động trên HUD (14/12/2026)
+
+- Base main v66: eac561615ee6a192bfd977bc428c57fedefafa61; nhánh boba/v67-skill-linh-thu. Chưa phát hành khi chỉ có PR; cần chủ game duyệt trước squash merge.
+- Điều tra: v66 có 10 thú mới đều tự đánh; heal/khiên cũng tự chạy theo chu kỳ 5s (pcv heal 6s). Không có nút buff thú riêng. Nút Đan/Phù là vật phẩm, không phải skill thú. Giáp thật là P.ap/P.apMax, tách biệt khiên tạm P.shield. Phân loại sáu thú kiêm buff dưới đây đã được chủ game trả lời “Ok”; không tự chuyển proc tấn công thành chủ động.
+
+| Thú | Phân loại v67 | Nút/sprite sẵn có | Buff mỗi lần bấm |
+|---|---|---|---|
+| Kim Tiền Linh Thử (thu) | đánh quái | không nút | giữ nguyên |
+| Hàn Tinh Giáp Trùng (banggiap) | kiêm buff, vẫn tự đánh | Khiên giáp / sk_tank1 | khiên 5% HP tối đa |
+| Xích Diễm Hỏa Tích (hoalong) | đánh quái | không nút | giữ nguyên |
+| Hồng Liên Cửu Vĩ (pcv) | kiêm buff, vẫn tự đánh | Hồng liên / sk_healer1 | hồi 5% HP tối đa |
+| Sương Nguyệt Băng Hồ (banghoho) | đánh quái | không nút | giữ nguyên |
+| Thanh Phong Lạc Điểu (plac) | đánh quái | không nút | giữ nguyên |
+| Huyền Kim Linh Quy (pkq) | kiêm buff, vẫn tự đánh | Kim quy / sk_tank2 | khiên 8% HP tối đa |
+| Phần Thiên Hỏa Hồ (ho) | kiêm buff, vẫn tự đánh | Hỏa hồi / sk_healer2 | hồi 4% HP tối đa |
+| Thái Âm Bạch Hồ (pho) | kiêm buff, vẫn tự đánh | Thái âm / lotus (ui_lotus) | hồi 6% HP tối đa |
+| Thương Khung Thanh Long (plong) | kiêm buff, vẫn tự đánh | Long giáp / dragon (ui_dragon) | khiên 8% HP tối đa |
+| Hoả hồ (fox) | cảnh báo | không nút | giữ nguyên |
+| Tiên hạc (crane) | tìm đồ | không nút | giữ nguyên |
+| Kim Thiềm (toad) | may mắn | không nút | giữ nguyên |
+
+- Một thú đang mang theo nên tối đa một nút buff; chỉ sáu thú có buff mới hiện. Tái dùng class act/HUD hiện có, nút 58×58px, vùng hành động dưới/phải; tìm vị trí trống mà không di chuyển tám nút cũ. Hiển thị lớp hồi, đếm giây, disabled; logic cũng chặn spam độc lập UI. Không cho cast ngoài raid, lúc chết hoặc mở panel.
+- Hồi chiêu mặc định 30 giây, sửa duy nhất hằng NK67_BUFF_CD. Khi mới vào bí cảnh/tạo lại pet (kể cả vào lại game), bắt đầu đủ 30 giây từ đầu; không ghi thêm trường save, không cộng thời gian offline. Mỗi lần dùng bắt đầu 30 giây mới, hết hồi mới bấm được. WeakMap gắn với pet runtime.
+- Heal giữ nguyên số lượng round(maxhp × tỉ lệ): có mặc giáp và apMax>0 thì hồi thanh giáp P.ap trước, phần dư mới vào HP; không giáp thì hồi HP. Clamp giáp/HP; số HP bay chỉ bằng HP thực tăng; có số hộ thể thực tăng riêng. Bỏ vòng xanh và sáu hạt hồi, giữ sen vàng. Khiên vẫn P.shield với cap 35% HP tối đa và shieldT tối thiểu 5s như v66, không tự đổi sang thanh giáp.
+- Chỉ bỏ nhánh auto heal/shield của sáu buff trong nk48Tick; giữ nguyên phần tự đánh tầm <260, nhịp 2,6s, damage, xác suất freeze, slow, stun, DOT và bonus thụ động. FX v65 khác (pháp trận khiên, băng, chém, lửa, đường thú→địch), v66 phù/túi trứng 4×3, chat, BXH, cloud và mã save/load ngoài điểm reset runtime không đổi.
+- Asset: không thêm/sửa asset. Sáu sprite là icon đã có trong manifest/pack game: icons/sk_tank1.png, icons/sk_healer1.png, icons/sk_tank2.png, icons/sk_healer2.png, icons/lotus.png hoặc icons/ui_lotus.png, icons/dragon.png hoặc icons/ui_dragon.png. Dùng renderer/paintIcons hiện có.
+
+### Kiểm thử và audit
+- Fixture cô lập không tài khoản, chỉ trích CSS/HUD, hàm buff và state giả; chỉ tải asset nghệ thuật. Không chạy game runtime/auth/cloud, không lưu người chơi, không gửi chat. 33 assertion đạt ở từng viewport 390×844, 390×667, 844×390: heal giáp trước/dư HP, không giáp, chỉ AP, clamp, không hạt; đủ 6 buff sẵn sàng/cast/chặn spam/khởi tạo 30s; 7 thú khác ẩn/không cast; nút 58px trong màn, không đè 8 nút HUD mẫu, không tràn ngang.
+- Giới hạn quan trọng: harness KHÔNG phải Safari iPhone thật, không chạy combat tích hợp hay đo FPS; chưa kiểm các bố cục HUD tùy chỉnh tùy ý. Sprite tải thành công trong harness nhưng vùng icon trên ảnh chụp hiện ô đen; chưa xác minh hình ảnh sprite qua screenshot, không kết luận đây là lỗi game hay lỗi công cụ. Ảnh chỉ chứng minh bố cục/state thử, không chứng minh mỹ thuật sprite. Fixture có adapter hiển thị asset độc lập, không đưa adapter vào bản game.
+- Biên dịch đủ 25 script inline JavaScript đạt. HTML UTF-8 3328961 byte, CRLF=3954, LF rời=0. Game version current=52 giữ nguyên.
+- SHA-256 HTML: 3c32a9688659734f9da2d629c519f1406a109a670a2789c62d704af5b8b71243. Đảo 10 phép thay chính xác trả về toàn bộ chuỗi v66, byte UTF-8/SHA gốc 00901b140110746c362d62eb9e46331fb81d3e5dbea5e1cdb82b569a1b8735f0; toàn bộ phần ngoài patch được bảo toàn. PATCHES.md chỉ nối phụ lục; hai version.txt đúng 67\n (LF).
+- Chỉ bốn file được phép đổi: lac-gioi-2d-client/index.html, version.txt, lac-gioi-2d-client/version.txt, PATCHES.md. Upload File/Uint8Array qua UI GitHub, không editor. SHA từng file và ảnh fixture ghi trong PR.
+- Không đụng PR #15/nhánh v55, repo pham-nhan-truyen, Firestore/Firebase/deploy Firebase.
+- Cần duyệt thiết kế và giới hạn fixture trước squash; sau merge kiểm Pages thành công, đối chiếu live từng byte/SHA và hai version.txt=67. Checklist iPhone: mang thú buff/thú đánh; đúng nút; dùng/hồi30s/chặn spam; heal giáp→HP/không giáp; FX khác; dọc/ngang; cảm ứng/mượt.
